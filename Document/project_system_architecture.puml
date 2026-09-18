@@ -1,0 +1,81 @@
+@startuml distributed_db_architecture
+title Event ticket selling platform architecture
+
+skinparam node {
+  BackgroundColor #E8F0FE
+  BorderColor #4A86E8
+}
+skinparam database {
+  BackgroundColor #FCE8E6
+  BorderColor #DB4437
+}
+
+cloud "Global edge" as PoP
+
+
+package "Region A" as rA {
+  node "Load Balancer" as lbA
+  node "Routing service\n (Can route between regions)" as rsA
+  collections "API endpoints" as apiA
+  database "Event_information" as evA
+  database "Ticket_states\n (sharded by region_id)" as ssA
+  database "Users\n (sharded by region_id)" as usA
+  ''database "Payments\n (sharded by region_id)" as paA
+}
+
+package "Region B" as rB {
+  node "Load Balancer" as lbB
+  node "Routing service\n (Can route between regions)" as rsB
+  collections "API endpoints" as apiB
+  database "Event_information" as evB
+  database "Ticket_states\n (sharded by region_id)" as ssB
+  database "Users\n (sharded by region_id)" as usB
+  ''database "Payments\n (sharded by region_id)" as paB
+}
+
+package "Region C" as rC {
+  node "Load Balancer" as lbC
+  node "Routing service\n (Can route between regions)" as rsC
+  collections "API endpoints" as apiC
+  database "Event_information" as evC
+  database "Ticket_states\n (sharded by region_id)" as ssC
+  database "Users\n (sharded by region_id)" as usC
+  ''database "Payments\n (sharded by region_id)" as paC
+}
+
+PoP --> lbA
+PoP --> lbB
+PoP --> lbC
+lbA --> rsA
+
+lbB --> rsB
+lbC --> rsC
+
+rsA --> apiA
+
+rsB --> apiB
+
+rsC --> apiC
+
+apiA --> evA : create event
+apiA --> ssA : lock seat
+apiA --> usA : auth/create user
+''apiA --> paA : record payment
+
+apiB --> evB : create event
+apiB --> ssB : lock seat
+apiB --> usB : auth/create user
+''apiB --> paB : record payment
+
+apiC --> evC : create event
+apiC --> ssC : lock seat
+apiC --> usC : auth/create user
+''apiC --> paC : record payment
+
+evA <--> evB : async replication
+evB <--> evC : async replication
+evA <--> evC : async replication
+
+
+
+@enduml
