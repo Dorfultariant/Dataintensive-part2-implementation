@@ -12,6 +12,7 @@ skinparam database {
 
 cloud "Global edge" as PoP
 
+database "Global events" as gb
 
 package "Region A" as rA {
   node "Load Balancer" as lbA
@@ -57,24 +58,24 @@ rsB --> apiB
 
 rsC --> apiC
 
-apiA --> evA : create event
+apiA -down-> gb : create event
 apiA --> ssA : lock seat
 apiA --> usA : auth/create user
 ''apiA --> paA : record payment
 
-apiB --> evB : create event
+apiB -down-> gb : create event
 apiB --> ssB : lock seat
 apiB --> usB : auth/create user
 ''apiB --> paB : record payment
 
-apiC --> evC : create event
+apiC -down-> gb : create event
 apiC --> ssC : lock seat
 apiC --> usC : auth/create user
 ''apiC --> paC : record payment
 
-evA <--> evB : async replication
-evB <--> evC : async replication
-evA <--> evC : async replication
+gb --> evA : centralized async replication
+gb --> evB : centralized async replication
+gb --> evC : centralized async replication
 
 
 
