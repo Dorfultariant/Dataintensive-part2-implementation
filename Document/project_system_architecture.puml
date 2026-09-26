@@ -15,67 +15,58 @@ cloud "Global edge" as PoP
 database "Global events" as gb
 
 package "Region A" as rA {
-  node "Load Balancer" as lbA
-  node "Routing service\n (Can route between regions)" as rsA
-  collections "API endpoints" as apiA
-  database "Event_information" as evA
+  node "Load\n balancer" as lbA
+  collections "Backend instance" as apiA
+  database "Events\n (replicates global events)" as evA
   database "Ticket_states\n (sharded by region_id)" as ssA
   database "Users\n (sharded by region_id)" as usA
   ''database "Payments\n (sharded by region_id)" as paA
 }
 
 package "Region B" as rB {
-  node "Load Balancer" as lbB
-  node "Routing service\n (Can route between regions)" as rsB
-  collections "API endpoints" as apiB
-  database "Event_information" as evB
+  node "Load\n balancer" as lbB
+  collections "Backend instance" as apiB
+  database "Events\n (replicates global events)" as evB
   database "Ticket_states\n (sharded by region_id)" as ssB
   database "Users\n (sharded by region_id)" as usB
   ''database "Payments\n (sharded by region_id)" as paB
 }
 
 package "Region C" as rC {
-  node "Load Balancer" as lbC
-  node "Routing service\n (Can route between regions)" as rsC
-  collections "API endpoints" as apiC
-  database "Event_information" as evC
+  node "Load\n balancer" as lbC
+  collections "Backend instance" as apiC
+  database "Events\n (replicates global events)" as evC
   database "Ticket_states\n (sharded by region_id)" as ssC
   database "Users\n (sharded by region_id)" as usC
   ''database "Payments\n (sharded by region_id)" as paC
 }
 
-PoP --> lbA
-PoP --> lbB
-PoP --> lbC
-lbA --> rsA
+PoP -right-> lbA : Client\n request
+PoP --> lbB : Client\n request
+PoP --> lbC : Client\n request
 
-lbB --> rsB
-lbC --> rsC
-
-rsA --> apiA
-
-rsB --> apiB
-
-rsC --> apiC
+lbA --> apiA : Client\n request
+lbB --> apiB : Client\n request
+lbC --> apiC : Client\n request
 
 apiA -down-> gb : create event
-apiA --> ssA : lock seat
-apiA --> usA : auth/create user
-''apiA --> paA : record payment
+apiA -left-> ssA : reserve/lock\n ticket
+apiA -up-> usA : auth/create\n user
+apiA --> evA : get events
 
 apiB -down-> gb : create event
-apiB --> ssB : lock seat
-apiB --> usB : auth/create user
-''apiB --> paB : record payment
+apiB -right-> ssB : reserve/lock\n ticket
+apiB -up-> usB : auth/create\n user
+apiB --> evB : get events
 
 apiC -down-> gb : create event
-apiC --> ssC : lock seat
-apiC --> usC : auth/create user
-''apiC --> paC : record payment
+apiC -right-> ssC : reserve/lock\n ticket
+apiC -up-> usC : auth/create\n user
+apiC -down-> evC : get events
 
-gb --> evA : centralized async replication
-gb --> evB : centralized async replication
-gb --> evC : centralized async replication
+gb -up-> evA : centralized async replication
+gb -up-> evB : centralized async replication
+gb -up-> evC : centralized async replication
 
 
 
