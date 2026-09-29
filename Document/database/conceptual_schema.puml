@@ -1,0 +1,66 @@
+@startuml ConceptualSchemaHellTicket
+'' Gets rid of the unnecessary small box below attributes
+hide methods
+'' Nice right-angle lines
+skinparam linetype ortho
+
+entity User {
+    user_id : UUID
+    email
+    full_name
+    role
+}
+
+entity Authentication {
+    authentication_id : UUID
+    password_hash
+}
+
+entity Payment {
+    payment_id : UUID
+    amount
+    payment_status
+}
+
+entity Ticket {
+    ticket_id : UUID
+    ticket_type
+    ticket_status
+}
+
+entity Organizer {
+    organizer_id : UUID
+    organization_name
+}
+
+entity Event {
+    event_id : UUID
+    event_name
+    event_timestamp
+    max_normal_tickets
+    max_vip_tickets
+}
+
+entity Location {
+    location_id : UUID
+    country
+    city
+}
+
+entity Region {
+    region_id : UUID
+    region_code
+}
+
+User ||--|| Authentication : authenticates with
+User ||--o{ Payment : makes
+User ||--o{ Ticket : owns
+Region ||--o{ User : located in
+
+Organizer ||--o{ Event : creates
+Event }o--|| Location : hosted at
+Region ||--o{ Location : contains
+Region ||--o{ Organizer : registered in
+Event ||--o{ Ticket : sold as
+
+@enduml
