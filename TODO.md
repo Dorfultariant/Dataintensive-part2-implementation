@@ -84,6 +84,8 @@ Exclusion:
         - Description
         - Region (list selection / option / predefined values)
 
+[TODO] AddEventView/Page:
+    - Event related input fields, to be listed here...
 
 
 
