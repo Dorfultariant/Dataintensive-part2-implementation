@@ -41,41 +41,41 @@ services:
       - application
 
     depends_on:
-      db-finland:
+      db-events:
         condition: service_healthy
-      db-norway:
+      db-users:
         condition: service_healthy
-      db-germany:
+      db-tickets:
         condition: service_healthy
 
-  # frontend:
-  #   image: node:22-alpine
-  #   container_name: hellticket-frontend
-  #   working_dir: /app
-  #
-  #   command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
-  #
-  #   volumes:
-  #     - ./Frontend:/app
-  #     - frontend_node_modules:/app/node_modules
-  #
-  #   ports:
-  #     - "5173:5173"
-  #
-  #   environment:
-  #     # VITE_API_URL: http://localhost:3001
-  #
-  #   networks:
-  #     - application
-  #
-  #   depends_on:
-  #     backend:
-  #       condition: service_started
-  #
+  frontend:
+    image: node:22-alpine
+    container_name: hellticket-frontend
+    working_dir: /app
 
-  db-finland:
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+    volumes:
+      - ./Frontend:/app
+      - frontend_node_modules:/app/node_modules
+
+    ports:
+      - "5173:5173"
+
+    environment:
+      VITE_API_URL: http://localhost:3001
+
+    networks:
+      - application
+
+    depends_on:
+      backend:
+        condition: service_started
+
+
+  db-events:
     image: postgres:16-alpine
-    container_name: hellticket-db-finland
+    container_name: hellticket-db-events
 
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -83,8 +83,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
 
     volumes:
-      - pg_data_finland:/var/lib/postgresql/data
-      - ./Database/init/finland:/docker-entrypoint-initdb.d
+      - pg_data_events:/var/lib/postgresql/data
+      - ./Database/init/events/:/docker-entrypoint-initdb.d
 
     networks:
       - application
@@ -101,9 +101,9 @@ services:
       start_period: 10s
 
 
-  db-norway:
+  db-users:
     image: postgres:16-alpine
-    container_name: hellticket-db-norway
+    container_name: hellticket-db-users
 
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -111,8 +111,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
 
     volumes:
-      - pg_data_norway:/var/lib/postgresql/data
-      - ./Database/init/norway:/docker-entrypoint-initdb.d
+      - pg_data_users:/var/lib/postgresql/data
+      - ./Database/init/users/:/docker-entrypoint-initdb.d
 
     networks:
       - application
@@ -129,9 +129,9 @@ services:
       start_period: 10s
 
 
-  db-germany:
+  db-tickets:
     image: postgres:16-alpine
-    container_name: hellticket-db-germany
+    container_name: hellticket-db-tickets
 
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -139,8 +139,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
 
     volumes:
-      - pg_data_germany:/var/lib/postgresql/data
-      - ./Database/init/germany:/docker-entrypoint-initdb.d
+      - pg_data_tickets:/var/lib/postgresql/data
+      - ./Database/init/tickets/:/docker-entrypoint-initdb.d
 
     networks:
       - application
@@ -160,9 +160,9 @@ volumes:
   backend_node_modules:
   frontend_node_modules:
 
-  pg_data_finland:
-  pg_data_norway:
-  pg_data_germany:
+  pg_data_events:
+  pg_data_users:
+  pg_data_tickets:
 
 networks:
   application:

@@ -2,7 +2,7 @@
   Due to these different databases containing references to other db table primary keys, ought to use UUID instead of sequence 
   to not collide with each other.
   src: https://www.cybertec-postgresql.com/en/uuid-serial-or-identity-columns-for-postgresql-auto-generated-primary-keys/ 
-  */
+*/
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE SCHEMA IF NOT EXISTS app AUTHORIZATION hellticket;
@@ -57,7 +57,7 @@ CREATE INDEX IF NOT EXISTS idx_event_organizer
     ON app.event(fk_organizer_id);
 
 CREATE INDEX IF NOT EXISTS idx_event_location
-    ON app.event(fk_location_id);/*
+    ON app.event(fk_location_id);
 
 /*
   [database]
@@ -77,5 +77,5 @@ CREATE INDEX IF NOT EXISTS idx_event_location
   
   Total:
     4 databases
- */
+*/
 

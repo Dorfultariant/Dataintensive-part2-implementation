@@ -20,9 +20,13 @@ We are trying to setup a Docker environment for easier local development process
 
 - Backend (perhaps for routing)
 
-- Database 1 (regional, e.g. Finland)
+- Database 1 
 
-- Database 2 (regional, e.g. Norway)
+- Database 2 
 
-- Database 3 (regional, e.g. Germany)
+- Database 3 
+
+
+
+
 
