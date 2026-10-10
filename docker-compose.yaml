@@ -89,6 +89,9 @@ services:
     networks:
       - application
 
+    ports:
+      - "5433:5432"
+
     healthcheck:
       test:
         [
@@ -117,6 +120,9 @@ services:
     networks:
       - application
 
+    ports:
+      - "5434:5432"
+
     healthcheck:
       test:
         [
@@ -144,6 +150,9 @@ services:
 
     networks:
       - application
+
+    ports:
+      - "5435:5432"
 
     healthcheck:
       test:
