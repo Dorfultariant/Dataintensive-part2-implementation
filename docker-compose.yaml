@@ -90,7 +90,7 @@ services:
       - application
 
     ports:
-      - "5433:5432"
+      - "5433:5432" #for database connection on development
 
     healthcheck:
       test:
@@ -121,7 +121,7 @@ services:
       - application
 
     ports:
-      - "5434:5432"
+      - "5434:5432" #for database connection on development
 
     healthcheck:
       test:
@@ -152,7 +152,7 @@ services:
       - application
 
     ports:
-      - "5435:5432"
+      - "5435:5432" #for database connection on development
 
     healthcheck:
       test:

@@ -7,8 +7,10 @@ const router: Router = Router();
 /**
  * Test endpoint to verify authentication.
  */
-router.get("/hello-there", authenticateToken, helloThere);
+//router.get("/hello-there", authenticateToken, helloThere);
 
-router.post("/events", authenticateToken, getSomethingFromDatabase);
+//router.post("/events", authenticateToken, getSomethingFromDatabase);
+
+
 
 export default router;
