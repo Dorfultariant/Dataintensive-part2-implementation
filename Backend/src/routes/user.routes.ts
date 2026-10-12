@@ -1,16 +1,40 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { helloThere, getSomethingFromDatabase } from "../controllers/protected.controller";
 import { Router } from "express";
+import { loginPassword } from "../controllers/auth.controller";
+
+import { verifyEmail, verifyPassword } from "../middleware/auth.validator";
+import { validate } from "../middleware/validate";
 
 const router: Router = Router();
 
 /**
- * Test endpoint to verify authentication.
+ * Api endpoints for fetching data from users database. 
  */
-//router.get("/hello-there", authenticateToken, helloThere);
+////////////////////////
+/// UNPROTECTED routes:
+////////////////////////
 
-//router.post("/events", authenticateToken, getSomethingFromDatabase);
+// Route for logging in or signing up a user
+router.post("/login", verifyEmail, verifyPassword, validate, loginPassword);
 
-//router.get("/hello", helloThere);
+////////////////////////
+/// PROTECTED routes:
+////////////////////////
+
+// Route for fetching user profile data
+router.get("/profile", authenticateToken, helloThere); // Add real controller function
+
+// Route for updating user profile data (????)
+router.patch("/update-profile", authenticateToken, helloThere); // Add real controller function
+
+// Route for fetching all user's payments
+router.get("/all-user-payments", authenticateToken, helloThere); // Add real controller function
+
+// Route for making a payment for a ticket
+router.post("/make-payment", authenticateToken, helloThere); // Add real controller function
+
+
+
 
 export default router;

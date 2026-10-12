@@ -8,6 +8,6 @@ import { validate } from "../middleware/validate";
 
 const router: Router = Router();
 
-router.post("/login", verifyEmail, verifyPassword, validate, loginPassword);
+//router.post("/login", verifyEmail, verifyPassword, validate, loginPassword);
 
 export default router;
