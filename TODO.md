@@ -14,6 +14,22 @@ Verify that databases are initialized correctly and accessible through backend A
 
 3. [TODO] Backend routing:
 
+----------------------------------------------------------------------------
+## Routes done on feature/api-endpoints -branch:
+### user.routes.ts:
+- /login, /profile, /update-profile, /all-user-payments, /make-payment
+
+### event.routes.ts:
+- /all-events, /event-info, /add-event, /update-event, /delete-event, /add-organizer, /delete-organizer
+
+### ticket.routes.ts:
+- /all-user-tickets, /add-user-ticket, /delete-user-ticket
+
+### Extra:
+- Started implementing authorization middleware for authorizing by user role
+- Next step is to implement the controllers and business logic
+----------------------------------------------------------------------------
+
 API routing to different databases (needs to check e.g. in express middleware the region (mocking)):
 /api/user/[login, profile, all-user-payments, make-payment]
 /api/events/[all-events, add-event, update-event, remove-event, add-organizer, remove-organizer, purchase-ticket, filtering?]
