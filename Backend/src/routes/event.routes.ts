@@ -1,6 +1,6 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { authorizeByRole } from "../middleware/authorization.middleware";
-import { getAllEvents } from "../controllers/event.controller";
+import { getAllEvents, getOneEvent } from "../controllers/event.controller";
 import { helloThere } from "../controllers/protected.controller";
 import { Router } from "express";
 
@@ -9,20 +9,33 @@ const router: Router = Router();
 /**
  * Api endpoints for fetching data from events database. 
  */
+////////////////////////
+/// UNPROTECTED routes:
+////////////////////////
 
-// UNPROTECTED route for fetching all events (user may view events as unauthenticated user)
+// Route for fetching all events (user may view events as unauthenticated user)
 router.get("/all-events", getAllEvents);
 
-// PROTECTED route for adding an event (user must be authenticated as organizer or admin)
-router.post("/add-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere);
+// Route for fetching event info (for the purchasing view)
+router.get("/event-info", getOneEvent); 
 
-// PROTECTED route for updating an event (user must be authenticated as organizer or admin)
-router.patch("/update-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere);
+////////////////////////
+/// PROTECTED routes:
+////////////////////////
 
-// PROTECTED route for deleting an event (user must be authenticated as organizer or admin)
-router.delete("/delete-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere);
+// Route for adding an event (user must be authenticated as organizer or admin)
+router.post("/add-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere); // Add real controller function
 
+// Route for updating an event (user must be authenticated as organizer or admin)
+router.patch("/update-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere); // Add real controller function
 
+// Route for deleting an event (user must be authenticated as organizer or admin)
+router.delete("/delete-event", authenticateToken, authorizeByRole("organizer", "admin"), helloThere); // Add real controller function
 
+// Route for adding an organizer role to a user (this can be done by admin)
+router.post("/add-organizer", authenticateToken, authorizeByRole("admin"), helloThere); // Add real controller function
+
+// Route for removing an organizer role from a user (this can be done by admin)
+router.delete("/remove-organizer", authenticateToken, authorizeByRole("admin"), helloThere); // Add real controller function
 
 export default router;
