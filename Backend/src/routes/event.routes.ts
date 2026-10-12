@@ -36,6 +36,6 @@ router.delete("/delete-event", authenticateToken, authorizeByRole("organizer", "
 router.post("/add-organizer", authenticateToken, authorizeByRole("admin"), helloThere); // Add real controller function
 
 // Route for removing an organizer role from a user (this can be done by admin)
-router.delete("/remove-organizer", authenticateToken, authorizeByRole("admin"), helloThere); // Add real controller function
+router.delete("/delete-organizer", authenticateToken, authorizeByRole("admin"), helloThere); // Add real controller function
 
 export default router;

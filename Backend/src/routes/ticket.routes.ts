@@ -5,12 +5,25 @@ import { Router } from "express";
 const router: Router = Router();
 
 /**
- * Test endpoint to verify authentication.
+ * Api endpoints for fetching data from users database. 
  */
-//router.get("/hello-there", authenticateToken, helloThere);
+////////////////////////
+/// UNPROTECTED routes:
+////////////////////////
 
-//router.post("/events", authenticateToken, getSomethingFromDatabase);
 
 
+////////////////////////
+/// PROTECTED routes:
+////////////////////////
+
+//Route for fetching all user's tickets data
+router.get("/all-user-tickets", authenticateToken, helloThere); // Add real controller function
+
+// Route for adding new ticket for user
+router.post("/add-user-ticket", authenticateToken, helloThere); // Add real controller function
+
+// Route for deleting a ticket 
+router.delete("/delete-user-ticket", authenticateToken, helloThere); // Add real controller function
 
 export default router;
