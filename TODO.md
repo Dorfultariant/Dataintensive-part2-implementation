@@ -12,6 +12,8 @@ Ensure that the docker environment works
 
 Verify that databases are initialized correctly and accessible through backend APIs
 
+[VERIFY] Initial version of database helpers created, once service logic is in place or being developed inspect the behaviour and requirements. 
+
 3. [TODO] Backend routing:
 
 ----------------------------------------------------------------------------

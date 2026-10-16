@@ -1,7 +1,7 @@
 import { AppError } from "../utils/errors";
 import argon2 from "argon2";
 
-import db from "../database/helpers";
+import db from "../database/helpers/users.ts";
 
 // export async function registerPassword(email: string, password: string) {
 //   const normalizedEmail = email.trim().toLowerCase();
