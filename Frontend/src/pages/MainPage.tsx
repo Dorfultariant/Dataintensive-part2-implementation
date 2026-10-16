@@ -24,6 +24,28 @@ const events: EventDto[] = [
     organizer: "Gaming Finland",
     saleDate: "2026-06-01",
   },
+{
+    id: "3",
+    eventName: "Gaming Expo",
+    eventDate: "2026-09-10",
+    description:
+      "Exhibition featuring game developers and esports.",
+    address: "Expo Center, Tampere",
+    ticketPrice: 29.99,
+    organizer: "Gaming Finland",
+    saleDate: "2026-06-01",
+  },
+{
+    id: "4",
+    eventName: "Gaming Expo",
+    eventDate: "2026-09-10",
+    description:
+      "Exhibition featuring game developers and esports.",
+    address: "Expo Center, Tampere",
+    ticketPrice: 29.99,
+    organizer: "Gaming Finland",
+    saleDate: "2026-06-01",
+  },
 ];
 
 export default function MainPage() {

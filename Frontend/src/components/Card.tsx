@@ -1,10 +1,12 @@
+/* Ready card template: https://www.shadcnblocks.com/component/card/card-standard-4 */
+
 import {
   Card,
   CardContent,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+} from "../components/ui/card";
+import { Button } from "../components/ui/button";
 
-import type { EventDto } from "@/types/event";
+import type { EventDto } from "../types/event";
 
 interface EventCardProps {
   event: EventDto;
