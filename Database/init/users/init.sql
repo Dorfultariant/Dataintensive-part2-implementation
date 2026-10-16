@@ -20,8 +20,7 @@ CREATE TYPE app.user_role AS ENUM (
 CREATE TYPE app.payment_status AS ENUM (
     'PENDING',
     'COMPLETED',
-    'FAILED',
-    'REFUNDED'
+    'FAILED'
 );
 
 CREATE TABLE IF NOT EXISTS app.user (
