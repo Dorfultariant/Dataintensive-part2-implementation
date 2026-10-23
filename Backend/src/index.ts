@@ -1,5 +1,6 @@
+import "./utils/config"; // throws error if required env vars are missing
 import express from "express";
-import cors from "cors";
+import cors from "cors"; 
 import type { Express } from "express";
 
 // NOTE: Add routes from "routes/" here:
@@ -24,7 +25,7 @@ app.use(cors());
 //app.use("/api/auth", authorizationRoutes);
 //app.use("/api/protected", protectedRoutes);
 app.use("/api/user", userRoutes);
-app.use("/api/events", eventRoutes);
+app.use("/api/events", eventRoutes); 
 app.use("/api/tickets", ticketRoutes);
 
 const port = process.env.PORT || 3001;

@@ -9,6 +9,7 @@
 *    
 * */
 
+import { config } from "../utils/config"
 import type { Request, Response, NextFunction } from "express";
 import * as AuthService from "../services/auth.service";
 import jwt from "jsonwebtoken";
@@ -19,11 +20,11 @@ import type {
   PasswordAuthenticationResponse,
 } from "./types.ts";
 
-function signToken(userId: number, email: string) {
-  const jwtSec: string = process.env.JWT_SECRET ?? "DEV_CHANGE_THIS_SECRET";
-  const expires: any = process.env.JWT_EXPIRES_IN ?? "1d";
+function signToken(userId: string, email: string) {
+  const jwtSec: string = config.jwtSecret;
+  const expires: any = config.jwtExpiresIn;
   return jwt.sign(
-    { userId, email },
+    { userId, email }, 
     jwtSec,
     { expiresIn: expires },
   );

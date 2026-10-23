@@ -65,6 +65,29 @@ export default {
     return res.rows[0] ? mapUser(res.rows[0]) : null;
   },
 
+  async createUserWithEmail(
+    email: string,
+    homeRegionId: string
+  ): Promise<UserModel> {
+    const res = await usersDb.query(
+      `INSERT INTO app.user (
+      email,
+      home_region_id
+    )
+      VALUES ($1,$2)
+      RETURNING *`,
+      [
+        email,
+        homeRegionId,
+      ],
+    )
+    if (!res.rows[0]) {
+      throw new Error("Database returned no rows");
+    }
+
+    return mapUser(res.rows[0]);
+  },
+
   async createUser(
     email: string,
     fullName: string,

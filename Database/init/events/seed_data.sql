@@ -1,0 +1,1 @@
+INSERT INTO app.region (region_code) VALUES ('FI');
