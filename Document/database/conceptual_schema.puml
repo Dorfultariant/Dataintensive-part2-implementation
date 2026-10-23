@@ -63,4 +63,6 @@ Region ||--o{ Location : contains
 Region ||--o{ Organizer : registered in
 Event ||--o{ Ticket : sold as
 
+User ||--o| Organizer : links to
+
 @enduml

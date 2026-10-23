@@ -1,15 +1,14 @@
 /* Ready card template: https://www.shadcnblocks.com/component/card/card-standard-4 */
-
 import {
   Card,
   CardContent,
-} from "../components/ui/card";
-import { Button } from "../components/ui/button";
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
-import type { EventDto } from "../types/event";
+import type { EventInfoModel } from "@/types/models";
 
 interface EventCardProps {
-  event: EventDto;
+  event: EventInfoModel;
   onPurchase?: (eventId: string) => void;
 }
 
@@ -18,16 +17,16 @@ export function EventCard({
   onPurchase,
 }: EventCardProps) {
   return (
-    <Card className="w-full">
+    <Card className="w-full transition-shadow hover:shadow-lg">
+      {/* src: https://ui.shadcn.com/docs/components/base/card */}
       <CardContent className="p-4">
         <div className="grid grid-cols-2 gap-3">
-
           {/* Row 1 */}
           <div className="col-span-2">
-            <div className="flex h-48 items-center justify-center rounded-md border bg-muted">
-            {event.imageUrl ? (
-                  <img src={event.imageUrl}/>
-            ): <span>Event Image</span>}          
+            <div className="flex h-48 items-center justify-center border bg-muted">
+              {event.imageUrl ? (
+                <img src={event.imageUrl} />
+              ) : <span>Event Image</span>}
             </div>
           </div>
 
@@ -37,7 +36,7 @@ export function EventCard({
               Event Name
             </label>
 
-            <div className="rounded border p-2">
+            <div className="border p-2">
               {event.eventName}
             </div>
           </div>
@@ -47,8 +46,8 @@ export function EventCard({
               Event Date
             </label>
 
-            <div className="rounded border p-2">
-              {event.eventDate}
+            <div className="border p-2">
+              {event.eventTimestamp.toLocaleString().toString()}
             </div>
           </div>
 
@@ -58,7 +57,7 @@ export function EventCard({
               Description
             </label>
 
-            <div className="min-h-24 rounded border p-2">
+            <div className="min-h-24 border p-2">
               {event.description}
             </div>
           </div>
@@ -69,7 +68,7 @@ export function EventCard({
               Address
             </label>
 
-            <div className="rounded border p-2">
+            <div className="border p-2">
               {event.address}
             </div>
           </div>
@@ -79,8 +78,12 @@ export function EventCard({
               Ticket Price
             </label>
 
-            <div className="rounded border p-2">
-              €{event.ticketPrice.toFixed(2)}
+            <div className="border p-2">
+              VIP €{event.vipPrice.toFixed(2)}
+            </div>
+
+            <div className="border p-2">
+              Normal €{event.normalPrice.toFixed(2)}
             </div>
           </div>
 
@@ -90,18 +93,17 @@ export function EventCard({
               Organizer
             </label>
 
-            <div className="rounded border p-2">
-              {event.organizer}
+            <div className="border p-2">
+              {event.organizerName}
             </div>
           </div>
 
           <div>
             <label className="text-xs font-medium">
-              Sale Date
+              Sale Begins
             </label>
-
-            <div className="rounded border p-2">
-              {event.saleDate}
+            <div className="border p-2">
+              {event.publishDate.toLocaleString().toString()}
             </div>
           </div>
 
@@ -111,7 +113,7 @@ export function EventCard({
           <div className="flex justify-end">
             <Button
               onClick={() =>
-                onPurchase?.(event.id)
+                onPurchase?.(event.eventId)
               }
             >
               Purchase

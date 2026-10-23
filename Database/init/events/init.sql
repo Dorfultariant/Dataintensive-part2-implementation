@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS app.organizer (
     company_contact_name TEXT NOT NULL,
     description TEXT NOT NULL,
     joined DATE DEFAULT CURRENT_DATE,
+    /* Not a foreign key, references table in another db */
+    user_id UUID NOT NULL,
     fk_region_id UUID REFERENCES app.region(region_id) ON DELETE SET NULL
 );
 
