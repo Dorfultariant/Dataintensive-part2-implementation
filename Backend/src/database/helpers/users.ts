@@ -1,0 +1,191 @@
+import { usersDb } from "../db";
+import {
+  UserModel,
+  AuthModel,
+  PaymentModel,
+  RoleEnum,
+  PaymentEnum,
+} from "../models";
+
+
+/* Mappers for translating between typescript models and postgresql tables */
+function mapUser(row: Record<string, unknown>): UserModel {
+  return {
+    userId: String(row.user_id),
+    email: String(row.email),
+    fullName: String(row.full_name),
+    phoneNumber: String(row.phone_number),
+    birthday: row.birthday as Date,
+    role: row.role as RoleEnum,
+    homeRegionId: String(row.home_region_id),
+    creationDate: row.creation_date as Date,
+  };
+}
+
+function mapAuth(row: Record<string, unknown>): AuthModel {
+  return {
+    authId: String(row.auth_id),
+    passwordHash: String(row.password_hash),
+    fkUserId: String(row.fk_user_id),
+  };
+}
+
+function mapPayment(row: Record<string, unknown>): PaymentModel {
+  return {
+    paymentId: String(row.payment_id),
+    amount: Number(row.amount),
+    paymentStatus: row.payment_status as PaymentEnum,
+    paymentDate: row.payment_date as Date,
+    fkUserId: String(row.fk_user_id),
+  };
+}
+
+export default {
+  async getUserById(
+    userId: string,
+  ): Promise<UserModel | null> {
+    const res = await usersDb.query(
+      `SELECT * FROM app.user
+     WHERE user_id = $1`,
+      [userId],
+    );
+
+    return res.rows[0] ? mapUser(res.rows[0]) : null;
+  },
+
+  async getUserByEmail(
+    email: string,
+  ): Promise<UserModel | null> {
+    const res = await usersDb.query(
+      `SELECT * FROM app.user
+     WHERE email = $1`,
+      [email],
+    );
+
+    return res.rows[0] ? mapUser(res.rows[0]) : null;
+  },
+
+  async createUser(
+    email: string,
+    fullName: string,
+    phoneNumber: string,
+    birthday: Date,
+    role: RoleEnum,
+    homeRegionId: string,
+  ): Promise<UserModel> {
+    const res = await usersDb.query(
+      `INSERT INTO app.user (
+      email,
+      full_name,
+      phone_number,
+      birthday,
+      role,
+      home_region_id
+    )
+      VALUES ($1,$2,$3,$4,$5,$6)
+      RETURNING *`,
+      [
+        email,
+        fullName,
+        phoneNumber,
+        birthday,
+        role,
+        homeRegionId,
+      ],
+    );
+
+    if (!res.rows[0]) {
+      throw new Error("Database returned no rows");
+    }
+
+    return mapUser(res.rows[0]);
+  },
+
+  async getAuthByUserId(
+    userId: string,
+  ): Promise<AuthModel | null> {
+    const res = await usersDb.query(
+      `SELECT *
+     FROM app.authentication
+     WHERE fk_user_id = $1`,
+      [userId],
+    );
+
+    return res.rows[0] ? mapAuth(res.rows[0]) : null;
+  },
+
+  async createAuth(
+    userId: string,
+    passwordHash: string,
+  ): Promise<AuthModel> {
+    const res = await usersDb.query(
+      `INSERT INTO app.authentication (
+        password_hash,
+        fk_user_id
+     )
+       VALUES ($1,$2)
+       RETURNING *`,
+      [passwordHash, userId],
+    );
+
+    return mapAuth(res.rows[0]);
+  },
+
+  async updatePassword(
+    userId: string,
+    passwordHash: string,
+  ): Promise<void> {
+    await usersDb.query(
+      `UPDATE app.authentication
+        SET password_hash = $1
+        WHERE fk_user_id = $2`,
+      [passwordHash, userId],
+    );
+  },
+
+  async getPaymentById(
+    paymentId: string,
+  ): Promise<PaymentModel | null> {
+    const res = await usersDb.query(
+      `SELECT *
+       FROM app.payment
+        WHERE payment_id = $1`,
+      [paymentId],
+    );
+
+    return res.rows[0] ? mapPayment(res.rows[0]) : null;
+  },
+
+  async getPaymentsByUser(
+    userId: string,
+  ): Promise<PaymentModel[]> {
+    const res = await usersDb.query(
+      `SELECT *
+       FROM app.payment
+        WHERE fk_user_id = $1`,
+      [userId],
+    );
+
+    return res.rows.map(mapPayment);
+  },
+
+  async createPayment(
+    amount: number,
+    paymentStatus: PaymentEnum,
+    userId: string,
+  ): Promise<PaymentModel> {
+    const res = await usersDb.query(
+      `INSERT INTO app.payment (
+      amount,
+      payment_status,
+      payment_date,
+      fk_user_id
+    ) VALUES ($1, $2, NOW(), $3)
+    RETURNING *`,
+      [amount, paymentStatus, userId],
+    );
+
+    return mapPayment(res.rows[0]);
+  }
+};
+

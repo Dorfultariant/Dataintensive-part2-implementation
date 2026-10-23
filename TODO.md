@@ -12,7 +12,25 @@ Ensure that the docker environment works
 
 Verify that databases are initialized correctly and accessible through backend APIs
 
+[VERIFY] Initial version of database helpers created, once service logic is in place or being developed inspect the behaviour and requirements. 
+
 3. [TODO] Backend routing:
+
+----------------------------------------------------------------------------
+## Routes done on feature/api-endpoints -branch:
+### user.routes.ts:
+- /login, /profile, /update-profile, /all-user-payments, /make-payment
+
+### event.routes.ts:
+- /all-events, /event-info, /add-event, /update-event, /delete-event, /add-organizer, /delete-organizer
+
+### ticket.routes.ts:
+- /all-user-tickets, /add-user-ticket, /delete-user-ticket
+
+### Extra:
+- Started implementing authorization middleware for authorizing by user role
+- Next step is to implement the controllers and business logic
+----------------------------------------------------------------------------
 
 API routing to different databases (needs to check e.g. in express middleware the region (mocking)):
 /api/user/[login, profile, all-user-payments, make-payment]
