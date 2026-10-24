@@ -1,3 +1,5 @@
+import { RoleEnum } from"../database/models"
+
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
   authenticated: boolean;
@@ -11,3 +13,19 @@ export type PasswordLoginBody = {
   email: string;
   password: string;
 };
+
+
+export type profileUpdateBody = {
+  fullName: string;
+  phoneNumber: string;
+  birthday: Date;
+  role: RoleEnum;
+};
+
+export type profileUpdateResponse = {
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  birthday: Date;
+  role: string;
+}

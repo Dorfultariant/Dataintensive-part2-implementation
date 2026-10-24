@@ -31,7 +31,7 @@ export async function loginPassword(email: string, password: string) {
     const region = await db_events.getRegionByCode(config.regionCode); //get region ID
     if (!region) { throw new AppError(`Region with code ${config.regionCode} not found.`, 500); }
     
-    const newUser = await db_user.createUserWithEmail(normalizedEmail, region.regionId);
+    const newUser = await db_user.createUser(normalizedEmail, region.regionId);
     const auth = await db_user.createAuth(newUser.userId, passwordHash); // create auth for new user
     return newUser;
   }

@@ -65,7 +65,7 @@ export default {
     return res.rows[0] ? mapUser(res.rows[0]) : null;
   },
 
-  async createUserWithEmail(
+  async createUser(
     email: string,
     homeRegionId: string
   ): Promise<UserModel> {
@@ -88,32 +88,27 @@ export default {
     return mapUser(res.rows[0]);
   },
 
-  async createUser(
-    email: string,
+  async updateUser(
+    userId: string,
     fullName: string,
     phoneNumber: string,
     birthday: Date,
     role: RoleEnum,
-    homeRegionId: string,
   ): Promise<UserModel> {
     const res = await usersDb.query(
-      `INSERT INTO app.user (
-      email,
-      full_name,
-      phone_number,
-      birthday,
-      role,
-      home_region_id
-    )
-      VALUES ($1,$2,$3,$4,$5,$6)
+      `UPDATE app.user SET
+      full_name = $1,
+      phone_number = $2,
+      birthday = $3,
+      role = $4
+      WHERE user_id = $5
       RETURNING *`,
       [
-        email,
         fullName,
         phoneNumber,
         birthday,
         role,
-        homeRegionId,
+        userId
       ],
     );
 

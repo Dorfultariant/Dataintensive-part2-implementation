@@ -13,7 +13,7 @@ import jwt from "jsonwebtoken";
  */
 export type AuthenticatedRequest = Request & {
   authUser?: {
-    userId: number;
+    userId: string;
     email: string;
   };
 };
@@ -22,7 +22,7 @@ export type AuthenticatedRequest = Request & {
  * Expected format for JWT payload
  */
 type JwtPayload = {
-  userId: number;
+  userId: string;
   email: string;
 };
 
