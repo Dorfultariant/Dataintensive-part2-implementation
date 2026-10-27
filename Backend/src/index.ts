@@ -4,8 +4,6 @@ import cors from "cors";
 import type { Express } from "express";
 
 // NOTE: Add routes from "routes/" here:
-import authorizationRoutes from "./routes/auth.routes";
-import protectedRoutes from "./routes/protected.routes";
 import ticketRoutes from "./routes/ticket.routes";
 import eventRoutes from "./routes/event.routes";
 import userRoutes from "./routes/user.routes";

@@ -4,8 +4,12 @@ import { updateUserProfile } from "../controllers/user.controller";
 import { Router } from "express";
 import { loginPassword } from "../controllers/auth.controller";
 
-import { verifyEmail, verifyPassword } from "../middleware/auth.validator";
-import { validate } from "../middleware/validate";
+import { 
+    validateEmail, validatePassword, 
+    validateBirthday, validateName, 
+    validatePhoneNumber, validateRole 
+} from "../middleware/validators.middleware";
+import { validResultHandler } from "../middleware/validation.handler";
 
 const router: Router = Router();
 
@@ -17,7 +21,7 @@ const router: Router = Router();
 ////////////////////////
 
 // Route for logging in or signing up a user
-router.post("/login", verifyEmail, verifyPassword, validate, loginPassword);
+router.post("/login", validateEmail, validatePassword, validResultHandler, loginPassword);
 
 ////////////////////////
 /// PROTECTED routes:
@@ -27,7 +31,10 @@ router.post("/login", verifyEmail, verifyPassword, validate, loginPassword);
 router.get("/profile", authenticateToken, helloThere); // Add real controller function
 
 // Route for updating user profile data
-router.patch("/update-profile", authenticateToken, updateUserProfile); // Add real controller function
+router.patch("/update-profile", authenticateToken, 
+    validateName, validatePhoneNumber, validateBirthday, validateRole, validResultHandler, 
+    updateUserProfile
+);
 
 // Route for fetching all user's payments
 router.get("/all-user-payments", authenticateToken, helloThere); // Add real controller function
