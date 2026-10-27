@@ -4,6 +4,7 @@ import argon2 from "argon2";
 
 import db_user from "../database/helpers/users"
 import db_events from "../database/helpers/events"
+import { UserModel } from "../database/models";
 
 // export async function registerPassword(email: string, password: string) {
 //   const normalizedEmail = email.trim().toLowerCase();
@@ -21,7 +22,7 @@ import db_events from "../database/helpers/events"
 // }
 //
 
-export async function loginPassword(email: string, password: string) {
+export async function loginPassword(email: string, password: string): Promise<UserModel> {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await db_user.getUserByEmail(normalizedEmail);
 

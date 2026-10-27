@@ -10,6 +10,7 @@ import {
     validatePhoneNumber, validateRole 
 } from "../middleware/validators.middleware";
 import { validResultHandler } from "../middleware/validation.handler";
+import { authorizeByRole } from "../middleware/authorization.middleware";
 
 const router: Router = Router();
 
@@ -41,8 +42,6 @@ router.get("/all-user-payments", authenticateToken, helloThere); // Add real con
 
 // Route for making a payment for a ticket
 router.post("/make-payment", authenticateToken, helloThere); // Add real controller function
-
-
 
 
 export default router;
