@@ -1,6 +1,6 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { helloThere, getSomethingFromDatabase } from "../controllers/protected.controller";
-import { updateUserProfile } from "../controllers/user.controller";
+import { getUserProfile, updateUserProfile } from "../controllers/user.controller";
 import { Router } from "express";
 import { loginPassword } from "../controllers/auth.controller";
 
@@ -29,7 +29,7 @@ router.post("/login", validateEmail, validatePassword, validResultHandler, login
 ////////////////////////
 
 // Route for fetching user profile data
-router.get("/profile", authenticateToken, helloThere); // Add real controller function
+router.get("/profile", authenticateToken, getUserProfile);
 
 // Route for updating user profile data
 router.patch("/update-profile", authenticateToken, 

@@ -22,10 +22,11 @@ export type profileUpdateBody = {
   role: RoleEnum;
 };
 
-export type profileUpdateResponse = {
+export type profileDataResponse = {
   email: string;
   fullName: string;
   phoneNumber: string;
   birthday: Date;
-  role: string;
+  role: RoleEnum;
+  createdAt: Date;
 }
