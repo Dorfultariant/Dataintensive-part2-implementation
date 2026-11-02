@@ -3,13 +3,10 @@
  * */
 
 import {
-  Calendar,
   Home,
-  Receipt,
-  Search,
-  Settings,
   Ticket,
   User,
+  Lock
 } from "lucide-react";
 
 import {
@@ -29,23 +26,8 @@ const navigationItems = [
     url: "#",
   },
   {
-    title: "Browse Events",
-    icon: Search,
-    url: "#",
-  },
-  {
-    title: "Upcoming Events",
-    icon: Calendar,
-    url: "#",
-  },
-  {
     title: "My Tickets",
     icon: Ticket,
-    url: "#",
-  },
-  {
-    title: "Purchase History",
-    icon: Receipt,
     url: "#",
   },
 ];
@@ -88,8 +70,8 @@ export function AppSidebar() {
 
           <SidebarMenuItem>
             <SidebarMenuButton>
-              <Settings />
-              <span>Settings</span>
+              <Lock />
+              <span>Logout</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

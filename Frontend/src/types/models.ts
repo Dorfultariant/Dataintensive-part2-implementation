@@ -1,6 +1,18 @@
+
+export const userRole = {
+  ATTENDEE: "ATTENDEE",
+  ORGANIZER: "ORGANIZER",
+  ADMIN: "ADMIN",
+} as const;
+
 export type UserModel = {
   userId: string;
   email: string;
+  fullName: string;
+  phoneNumber: string;
+  birthday: Date;
+  role: typeof userRole;
+  homeRegionId: string,
   creationDate: Date;
 };
 
@@ -43,14 +55,14 @@ export type EventInfoModel = {
   eventTimestamp: Date;
   publishDate: Date;
   maxVipTickets: number;
+  availableVipTickets: number;
   maxNormalTickets: number;
+  availableNormalTickets: number;
   vipPrice: number;
   normalPrice: number;
   address: string;
   organizerName: string;
 };
-
-
 
 /* src: https://stackoverflow.com/questions/79688441/typescript-enum-alternative-following-the-use-of-erasablesyntaxonly-flag */
 export const ticketType = {
