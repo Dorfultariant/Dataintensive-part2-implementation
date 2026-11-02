@@ -50,7 +50,7 @@ Exclusion:
 - Ticket removal/return
 
 4. [VERIFY] Frontend:
-[TODO]Main view:
+[VERIFY]Main view:
     - card list view, grid, 3 column, scrollable
         - card has grid (2 columns, 6 row):
             - 1. row: col 1 and 2 image (placeholder)
@@ -62,11 +62,12 @@ Exclusion:
     - TobNav with user login/register/profile
     - BottomNav with Contact, About, Year (defaults)
 
-[TODO]PurchaseViewWithCardRaised_Or_DrawnFromSide:
+[VERIFY]PurchaseViewWithCardRaised_Or_DrawnFromSide:
     - Initially can just show success message that a purchase has been made
     - Show the ticket on the right side pullup bar
+[TODO] Show Handling of purchase (some indication and request from backend)
 
-[TODO]LoginRegisterView:
+[VERIFY]LoginRegisterView:
     - grid, 1 row, 2 col,
         - col 1 image taking left side of screen, hidden when 50% window width
         - col 2 grid with internal fields for:
@@ -74,8 +75,13 @@ Exclusion:
             - Password
             - Login/REgister button
 
-[TODO]Some user profile view where:
-[TODO]RegisterAsOrganizer 
+    Login flow:
+     1. User gives email and password -> Check if user exists login / register
+     2. Once register -> ask additional information (profile) send /update-profile
+         2.1 Alternatively, the user can at this stage mark themselves as organizer in the same form 
+
+[OPTIONAL]Some user profile view where:
+[VERIFY]RegisterAsOrganizer 
     - Organizer fields:
         - OrganizationName
         - CompanyName
