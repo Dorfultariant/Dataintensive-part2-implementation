@@ -35,7 +35,9 @@ function mapPayment(row: Record<string, unknown>): PaymentModel {
     paymentId: String(row.payment_id),
     amount: Number(row.amount),
     paymentStatus: row.payment_status as PaymentEnum,
-    paymentDate: row.payment_date as Date,
+    creationTime: row.creation_time as Date,
+    paymentTime: row.payment_time as Date,
+    cancelsAt: row.cancels_at as Date,
     fkUserId: String(row.fk_user_id),
   };
 }
@@ -187,20 +189,19 @@ export default {
     return res.rows.map(mapPayment);
   },
 
-  async createPayment(
+  async createPendingPayment(
     amount: number,
-    paymentStatus: PaymentEnum,
+    cancelAt: Date,
     userId: string,
   ): Promise<PaymentModel> {
     const res = await usersDb.query(
       `INSERT INTO app.payment (
       amount,
-      payment_status,
-      payment_date,
+      cancels_at,
       fk_user_id
-    ) VALUES ($1, $2, NOW(), $3)
+    ) VALUES ($1, $2, $3)
     RETURNING *`,
-      [amount, paymentStatus, userId],
+      [amount, cancelAt, userId],
     );
 
     return mapPayment(res.rows[0]);

@@ -54,3 +54,15 @@ export const validateBirthday = [
   .isDate({ format: 'YYYY-MM-DD', strictMode: true })
   .withMessage("Invalid date! Use exact format YYYY-MM-DD.")
 ]
+
+export const validateVipCount = [
+  body("vipCount")
+  .isInt({ min: 0 })
+  .withMessage("Invalid vipCount! Must be a non-negative integer.")
+]
+
+export const validateNormalCount = [
+  body("normalCount")
+  .isInt({ min: 0 })
+  .withMessage("Invalid normalCount! Must be a non-negative integer.")
+]

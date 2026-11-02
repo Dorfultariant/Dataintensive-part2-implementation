@@ -1,13 +1,14 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { helloThere, getSomethingFromDatabase } from "../controllers/protected.controller";
-import { updateUserProfile } from "../controllers/user.controller";
+import { reserveEventTickets, updateUserProfile } from "../controllers/user.controller";
 import { Router } from "express";
 import { loginPassword } from "../controllers/auth.controller";
 
 import { 
     validateEmail, validatePassword, 
     validateBirthday, validateName, 
-    validatePhoneNumber, validateRole 
+    validatePhoneNumber, validateRole, 
+    validateVipCount, validateNormalCount
 } from "../middleware/validators.middleware";
 import { validResultHandler } from "../middleware/validation.handler";
 import { authorizeByRole } from "../middleware/authorization.middleware";
@@ -42,6 +43,9 @@ router.get("/all-user-payments", authenticateToken, helloThere); // Add real con
 
 // Route for making a payment for a ticket
 router.post("/make-payment", authenticateToken, helloThere); // Add real controller function
+
+router.post("/reserve-tickets", authenticateToken, validateVipCount, validateNormalCount, validResultHandler, reserveEventTickets);
+
 
 
 export default router;

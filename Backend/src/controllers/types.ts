@@ -1,4 +1,4 @@
-import { RoleEnum } from"../database/models"
+import { RoleEnum, TicketStatus } from"../database/models"
 
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
@@ -28,4 +28,21 @@ export type profileUpdateResponse = {
   phoneNumber: string;
   birthday: Date;
   role: string;
+}
+
+export type reserveTicketsBody = {
+  eventId: string;
+  vipCount: number;
+  normalCount: number;
+}
+
+export type reserveTicketsResponse = {
+  payment: {
+    amount: number;
+    status: string;
+  }
+  tickets: {
+    expiresAt: Date;
+    status: TicketStatus;
+  }
 }

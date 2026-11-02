@@ -41,7 +41,9 @@ export type PaymentModel = {
   paymentId: string;
   amount: number;
   paymentStatus: PaymentEnum;
-  paymentDate: Date;
+  creationTime: Date;
+  paymentTime: Date;
+  cancelsAt: Date;
   fkUserId: string;
 };
 
@@ -102,7 +104,10 @@ export type TicketModel = {
   ticketId: string;
   ticketType: TicketType;
   ticketStatus: TicketStatus;
-  purchaseDate: Date;
+  reserveTime: Date;
+  purchaseTime: Date;
+  expiresAt: Date;
+  cancelsAt: Date;
   // Yes these are not really foreign keys, but they are used as such (link tables) 
   // on app service logic level instead of in the Postgresql internals
   fkUserId: string;

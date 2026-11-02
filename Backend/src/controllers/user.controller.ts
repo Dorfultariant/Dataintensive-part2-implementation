@@ -1,9 +1,12 @@
 import { Request, Response, NextFunction } from "express";
-import { profileUpdateBody, profileUpdateResponse } from "./types"
+import { profileUpdateBody, profileUpdateResponse, reserveTicketsBody, reserveTicketsResponse } from "./types"
 import { AuthenticatedRequest } from "../middleware/auth.middleware"
 import { AppError } from "../utils/errors";
 
 import * as UserService from "../services/user.service"
+import * as EventService from "../services/event.service"
+import * as TicketService from "../services/ticket.service"
+import { UserModel, EventModel, PaymentModel, TicketStatus } from "../database/models";
 
 /* 
     Controller functions for the event route 
@@ -13,7 +16,8 @@ import * as UserService from "../services/user.service"
 export async function updateUserProfile(
     req: AuthenticatedRequest, 
     res: Response<profileUpdateResponse>, 
-    next: NextFunction) {
+    next: NextFunction
+) {
     try {
         if (!req.authUser) { throw new AppError("Unauthorized: client must be authenticated", 401)}
         const { userId, email } = req.authUser
@@ -23,7 +27,7 @@ export async function updateUserProfile(
             throw new AppError("Invalid profile data", 400)
         }
 
-        const user = await UserService.updateUserProfile(userId, body)
+        const user: UserModel = await UserService.updateUserProfile(userId, body)
 
         const resp: profileUpdateResponse = {    
             email: user.email,
@@ -34,6 +38,43 @@ export async function updateUserProfile(
         }
 
         return res.status(200).json(resp)
+    } catch (e: unknown) {
+        next(e);
+    }
+}
+
+export async function reserveEventTickets(
+    req: AuthenticatedRequest,
+    res: Response<reserveTicketsResponse>,
+    next: NextFunction
+) {
+    try {
+        if (!req.authUser) { throw new AppError("Unauthorized: client must be authenticated", 401)}
+        const { userId, email } = req.authUser 
+        
+        const body: reserveTicketsBody = req.body
+        if (!body.eventId || !body.vipCount || !body.normalCount) {
+            throw new AppError("Invalid ticket data", 400)
+        }
+        // querry event for ticket prices and deciding expiration time for tickets
+        const event: EventModel = await EventService.getEventById(body.eventId)
+        const cancelAt: Date = new Date(Date.now() + 10 * 60 * 1000) // reserved tickets cancel in 10 minutes (same for payment and tickets)
+
+        // create pending payment and reserved tickets
+        const pendingPayment: PaymentModel = await UserService.createPayment(userId, event, body, cancelAt);
+        await TicketService.createTickets(userId, body, event, pendingPayment, cancelAt)
+
+        return res.status(200).json({
+            payment: {
+                amount: pendingPayment.amount,
+                status: pendingPayment.paymentStatus
+            },
+            tickets: {
+                expiresAt: pendingPayment.cancelsAt,
+                status: "RESERVED" as unknown as TicketStatus
+            }
+        })
+
     } catch (e: unknown) {
         next(e);
     }
