@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { profileUpdateBody, profileUpdateResponse, reserveTicketsBody, reserveTicketsResponse } from "./types"
+import { profileUpdateBody, profileDataResponse, reserveTicketsResponse, reserveTicketsBody } from "./types"
 import { AuthenticatedRequest } from "../middleware/auth.middleware"
 import { AppError } from "../utils/errors";
 
@@ -12,10 +12,21 @@ import { UserModel, EventModel, PaymentModel, TicketStatus } from "../database/m
     Controller functions for the event route 
 */
 
+function formatProfileDataresponse(user: UserModel): profileDataResponse {
+    return {    
+        email: user.email,
+        fullName: user.fullName,
+        phoneNumber: user.phoneNumber,
+        birthday: user.birthday,
+        role: user.role,
+        createdAt: user.creationDate
+    }
+}
+
 
 export async function updateUserProfile(
     req: AuthenticatedRequest, 
-    res: Response<profileUpdateResponse>, 
+    res: Response<profileDataResponse>, 
     next: NextFunction
 ) {
     try {
@@ -29,13 +40,26 @@ export async function updateUserProfile(
 
         const user: UserModel = await UserService.updateUserProfile(userId, body)
 
-        const resp: profileUpdateResponse = {    
-            email: user.email,
-            fullName: user.fullName,
-            phoneNumber: user.phoneNumber,
-            birthday: user.birthday,
-            role: user.role
-        }
+        const resp: profileDataResponse = formatProfileDataresponse(user)
+
+        return res.status(200).json(resp)
+    } catch (e: unknown) {
+        next(e);
+    }
+}
+
+export async function getUserProfile(
+    req: AuthenticatedRequest,
+    res: Response<profileDataResponse>,
+    next: NextFunction
+) {
+    try {
+        if (!req.authUser) { throw new AppError("Unauthorized: client must be authenticated", 401)}
+        const { userId, email } = req.authUser
+
+        const user = await UserService.getUserProfile(userId)
+
+        const resp: profileDataResponse = formatProfileDataresponse(user)
 
         return res.status(200).json(resp)
     } catch (e: unknown) {
