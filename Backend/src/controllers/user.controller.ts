@@ -77,7 +77,7 @@ export async function reserveEventTickets(
         const { userId, email } = req.authUser 
         
         const body: reserveTicketsBody = req.body
-        if (!body.eventId || !body.vipCount || !body.normalCount) {
+        if (!body.eventId || body.vipCount < 0 || body.normalCount < 0) {
             throw new AppError("Invalid ticket data", 400)
         }
         // querry event for ticket prices and deciding expiration time for tickets
