@@ -1,4 +1,3 @@
-
 export const userRole = {
   ATTENDEE: "ATTENDEE",
   ORGANIZER: "ORGANIZER",
@@ -12,7 +11,7 @@ export type UserModel = {
   phoneNumber: string;
   birthday: Date;
   role: typeof userRole;
-  homeRegionId: string,
+  homeRegionId: string;
   creationDate: Date;
 };
 
@@ -20,6 +19,13 @@ export type AuthModel = {
   authId: string;
   passwordHash: string;
   fkUserId: string;
+};
+
+export type LoginResponse = {
+  authenticated: boolean;
+  hasProfile: boolean;
+  token: string;
+  user: { email: string };
 };
 
 export type EventModel = {
@@ -34,6 +40,48 @@ export type EventModel = {
   normalPrice: number;
   fkLocationId: string;
   fkOrganizerId: string;
+};
+
+export type EventDto = {
+  eventId: string;
+  eventName: string;
+  description: string;
+  eventTimestamp: string;
+  publishDate: string;
+  maxVipTickets: number;
+  availableVipTickets: number;
+  maxNormalTickets: number;
+  availableNormalTickets: number;
+  vipPrice: number;
+  normalPrice: number;
+  address: string;
+  organizerId: string;
+  organizerName: string;
+};
+
+export type EventForm = {
+  eventName: string;
+  description: string;
+  eventTimestamp: string;
+  publishDate: string;
+  maxVipTickets: number;
+  maxNormalTickets: number;
+  vipPrice: number;
+  normalPrice: number;
+  address: string;
+};
+
+export type CreateEventRequest = {
+  event: EventForm;
+};
+
+export type UpdateEventRequest = {
+  eventId: string;
+  event: EventForm;
+};
+
+export type DeleteEventRequest = {
+  eventId: string;
 };
 
 export type OrganizerModel = {
@@ -66,17 +114,16 @@ export type EventInfoModel = {
 
 /* src: https://stackoverflow.com/questions/79688441/typescript-enum-alternative-following-the-use-of-erasablesyntaxonly-flag */
 export const ticketType = {
-  NORMAL: 'NORMAL',
-  VIP: 'VIP'
+  NORMAL: "NORMAL",
+  VIP: "VIP",
 } as const;
 
 export const ticketStatus = {
-  RESERVED: 'RESERVED',
-  PAID: 'PAID',
-  CANCELLED: 'CANCELLED',
-  EXPIRED: 'EXPIRED'
+  RESERVED: "RESERVED",
+  PAID: "PAID",
+  CANCELLED: "CANCELLED",
+  EXPIRED: "EXPIRED",
 } as const;
-
 
 export type TicketModel = {
   ticketId: string;
@@ -88,3 +135,31 @@ export type TicketModel = {
   fkPaymentId: string;
 };
 
+// REQUEST SPECIFICS
+export type ProfileRequest = {
+  fullName: string;
+  phoneNumber: string;
+  birthday: string;
+};
+
+export type OrganizerRequest = {
+  organizationName: string;
+  companyName: string;
+  companyEmail: string;
+  companyContactName: string;
+  description: string;
+};
+
+export type UpdateProfileRequest = {
+  user: ProfileRequest;
+  organizer: OrganizerRequest | null;
+};
+
+// Potentially obsolete, depending on the hook logic
+export type UserProfileResponse = {
+  userId: string;
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  birthday: string;
+};

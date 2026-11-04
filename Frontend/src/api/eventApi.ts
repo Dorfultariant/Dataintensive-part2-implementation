@@ -1,31 +1,49 @@
-import { postJSON } from "@/services/utils";
-import type { EventModel, OrganizerModel } from "@/types/models";
+import { postJSON, getJSON } from "@/services/utils";
+import type {
+  EventModel,
+  EventDto,
+  CreateEventRequest,
+  UpdateEventRequest,
+  DeleteEventRequest,
+  OrganizerModel,
+} from "@/types/models";
 
-export async function fetchAllEvents(): Promise<EventModel[]> {
-  return postJSON("/event/all-events", {});
+export async function fetchAllEvents(): Promise<EventDto[]> {
+  return getJSON("/events/all-events");
+}
+
+export async function fetchAllOrganizersEvents(
+  organizerId: string,
+): Promise<EventDto[]> {
+  return postJSON("/events/get-organizer-events", { organizerId });
 }
 
 export async function fetchEventInfo(id: string): Promise<EventModel> {
-  return postJSON("/event/event-info", { id });
+  return postJSON("/events/event-info", { id });
 }
 
-export async function addEvent(event: EventModel): Promise<null> {
-  return postJSON("/add-event", event);
+export async function insertEvent(
+  event: CreateEventRequest,
+): Promise<EventDto> {
+  return postJSON("/events/add-event", event);
 }
 
-export async function updateEvent(event: EventModel): Promise<null> {
-  return postJSON("/update-event", event);
+export async function updateEvent(
+  event: UpdateEventRequest,
+): Promise<EventDto> {
+  return postJSON("/events/update-event", event);
 }
 
-export async function deleteEvent(event: EventModel): Promise<null> {
-  return postJSON("/delete-event", event);
+export async function deleteEvent(event: DeleteEventRequest): Promise<void> {
+  return postJSON("/events/delete-event", event);
 }
 
 export async function addOrganizer(organizer: OrganizerModel): Promise<null> {
-  return postJSON("/add-organizer", organizer);
+  return postJSON("/events/add-organizer", organizer);
 }
 
-export async function deleteOrganizer(organizer: OrganizerModel): Promise<null> {
-  return postJSON("/delete-organizer", organizer);
+export async function deleteOrganizer(
+  organizer: OrganizerModel,
+): Promise<null> {
+  return postJSON("/events/delete-organizer", organizer);
 }
-

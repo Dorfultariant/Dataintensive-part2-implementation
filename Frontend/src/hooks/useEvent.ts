@@ -1,37 +1,106 @@
-import { useEffect, useState } from "react";
-import type { EventModel } from "@/events/models";
-import { fetchAllEvents } from "@/api/eventApi";
+import { useCallback, useEffect, useState } from "react";
+import type {
+  EventDto,
+  CreateEventRequest,
+  UpdateEventRequest,
+  DeleteEventRequest,
+} from "@/types/models";
 
-export function useEvents() {
-  const [events, setEvents] = useState<EventModel[]>([]);
-  const [loading, setLoading] = useState(true);
+import {
+  fetchAllEvents,
+  fetchAllOrganizersEvents,
+  insertEvent,
+  updateEvent,
+  deleteEvent,
+} from "@/api/eventApi";
+
+export function useEvents(organizerId?: string) {
+  const [events, setEvents] = useState<EventDto[]>([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadEvents() {
+  const reload = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchAllEvents();
+      const data = organizerId
+        ? await fetchAllOrganizersEvents(organizerId)
+        : await fetchAllEvents();
       setEvents(data);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Failed to load events",
-      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load events");
     } finally {
       setLoading(false);
     }
-  }
+  }, [organizerId]);
+
   useEffect(() => {
-    loadEvents();
-  }, []);
+    reload();
+  }, [reload]);
 
   return {
     events,
     loading,
     error,
-    reload: loadEvents,
+    reload,
   };
 }
 
+export function useManageEvents() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const addEvent = async (payload: CreateEventRequest) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      return await insertEvent(payload);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to add event";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const modifyEvent = async (payload: UpdateEventRequest) => {
+    try {
+      setLoading(true);
+      setError(null);
+      return await updateEvent(payload);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to update event";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeEvent = async (eventId: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      await deleteEvent({
+        eventId,
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to delete event";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+  return {
+    addEvent,
+    modifyEvent,
+    removeEvent,
+    loading,
+    error,
+  };
+}
