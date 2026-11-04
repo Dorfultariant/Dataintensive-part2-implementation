@@ -2,7 +2,7 @@
 import { AppError } from "../utils/errors";
 
 // import type { } from "../database/models.ts";
-import db from "../database/helpers";
+//import db from "../database/helpers";
 
 // export async function addBandToDatabase(data: any): Promise<BandModel> {
 //   if (!data || typeof data !== "object") {

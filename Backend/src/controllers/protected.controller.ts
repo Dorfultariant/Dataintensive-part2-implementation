@@ -5,7 +5,7 @@ import {
 } from "../services/protected.service";
 
 export async function helloThere(req: AuthenticatedRequest, res: Response) {
-  res.status(200).json({ msg: "Hello There but from protected!" });
+  res.status(200).json({ msg: "Hello There but from protected!", email: req.authUser?.email });
 }
 
 export async function getSomethingFromDatabase(req: AuthenticatedRequest, res: Response, next: NextFunction) {

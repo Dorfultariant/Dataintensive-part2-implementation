@@ -14,6 +14,7 @@ services:
       - "3001:3001"
 
     environment:
+      CHOKIDAR_USEPOLLING: true # for hot-reloading backend in docker on Windows (for development)
       NODE_ENV: development
       PORT: 3001
       JWT_SECRET: ${JWT_SECRET}
@@ -88,6 +89,9 @@ services:
     networks:
       - application
 
+    ports:
+      - "5433:5432" #for database connection on development
+
     healthcheck:
       test:
         [
@@ -116,6 +120,9 @@ services:
     networks:
       - application
 
+    ports:
+      - "5434:5432" #for database connection on development
+
     healthcheck:
       test:
         [
@@ -143,6 +150,9 @@ services:
 
     networks:
       - application
+
+    ports:
+      - "5435:5432" #for database connection on development
 
     healthcheck:
       test:

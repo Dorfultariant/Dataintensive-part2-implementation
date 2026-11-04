@@ -2,6 +2,7 @@
 * NOTE: USE THIS FOR PROTECTED ROUTES AS MIDDLEWARE
 * */
 
+import { config } from "../utils/config"
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
@@ -12,7 +13,7 @@ import jwt from "jsonwebtoken";
  */
 export type AuthenticatedRequest = Request & {
   authUser?: {
-    userId: number;
+    userId: string;
     email: string;
   };
 };
@@ -21,7 +22,7 @@ export type AuthenticatedRequest = Request & {
  * Expected format for JWT payload
  */
 type JwtPayload = {
-  userId: number;
+  userId: string;
   email: string;
 };
 
@@ -40,7 +41,7 @@ export function authenticateToken(
 
   const token = authHeader.slice("Bearer ".length);
   // WARNING: PLEASE Define in .env 
-  const jwtSec: string = process.env.JWT_SECRET ?? "DEV_CHANGE_THIS_SECRET";
+  const jwtSec: string = config.jwtSecret;
 
   try {
     const payload = jwt.verify(token, jwtSec) as JwtPayload;

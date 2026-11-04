@@ -12,7 +12,7 @@ skinparam database {
 
 cloud "Global edge" as PoP
 
-database "Global events" as gb
+database "Global_events" as gb
 
 package "Region A" as rA {
   node "Load\n balancer" as lbA

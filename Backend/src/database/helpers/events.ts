@@ -47,7 +47,7 @@ function mapEvent(
     eventId: String(row.event_id),
     eventName: String(row.event_name),
     description: String(row.description),
-    eventDate: row.event_date as Date,
+    eventDate: row.event_timestamp as Date,
     publishDate: row.publish_date as Date,
     maxVipTickets: Number(row.max_vip_tickets),
     maxNormalTickets: Number(row.max_normal_tickets),

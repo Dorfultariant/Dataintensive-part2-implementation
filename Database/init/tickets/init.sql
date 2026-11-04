@@ -23,7 +23,10 @@ CREATE TABLE IF NOT EXISTS app.ticket (
     ticket_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     ticket_type app.ticket_type NOT NULL DEFAULT 'NORMAL',
     ticket_status app.ticket_status NOT NULL DEFAULT 'RESERVED',
-    purchase_date TIMESTAMP DEFAULT NOW(),
+    reserve_time TIMESTAMP DEFAULT NOW(),
+    purchase_time TIMESTAMP DEFAULT NULL,
+    expires_at TIMESTAMP DEFAULT NULL,
+    cancels_at TIMESTAMP DEFAULT NULL,
     /* due to these referencing external dbs, they are not foreign keys */
     user_id UUID NOT NULL,
     event_id UUID NOT NULL,
