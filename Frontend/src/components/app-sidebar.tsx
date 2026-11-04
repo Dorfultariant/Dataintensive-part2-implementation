@@ -2,12 +2,9 @@
  * Follows quite standard shadcn sidebar setup
  * */
 
-import {
-  Home,
-  Ticket,
-  User,
-  Lock
-} from "lucide-react";
+import { Home, Lock, PlusCircle } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 import {
   Sidebar,
@@ -19,63 +16,64 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const navigationItems = [
-  {
-    title: "Home",
-    icon: Home,
-    url: "#",
-  },
-  {
-    title: "My Tickets",
-    icon: Ticket,
-    url: "#",
-  },
-];
-
 export function AppSidebar() {
+  const navigate = useNavigate();
+  const { token, isAuthenticated, logout } = useAuth();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b">
         <div className="px-2 py-2">
           <h2 className="text-lg font-semibold">HellTicket</h2>
-          <p className="text-sm text-muted-foreground">
-            Event Ticket Platform
-          </p>
+          <p className="text-sm text-muted-foreground">Event Ticket Platform</p>
         </div>
       </SidebarHeader>
-
       <SidebarContent>
         <SidebarMenu>
-          {navigationItems.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton >
-                <a href={item.url}>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Link to="/">
+                <Home />
+                <span>Home</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Link to="/event-management">
+                <PlusCircle />
+                <span>Manage Events</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
-
       <SidebarFooter className="border-t">
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <User />
-              <span>Profile</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Lock />
-              <span>Logout</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {isAuthenticated ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={handleLogout}>
+                <Lock />
+                <span>Logout</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : (
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Link to="/login">
+                  <Lock />
+                  <span>Login</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
-      </SidebarFooter>
+      </SidebarFooter>{" "}
     </Sidebar>
   );
 }

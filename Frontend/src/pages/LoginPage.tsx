@@ -1,56 +1,26 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { postJSON, storeJWTToken } from "@/services/utils";
-
-interface LoginResponse {
-  status: "new_user" | "logged_in";
-  token?: string;
-}
+import { useLogin } from "@/hooks/useAuth";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { login, loading, error } = useLogin();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    setLoading(true);
-    setError("");
-
     try {
-      const result = await postJSON<LoginResponse>("/auth/login", {
-        email,
-        password,
-      });
-
-      if (result.status === "new_user") {
-        navigate("/register-form");
-        return;
-      }
-
-      if (result.status === "logged_in") {
-        if (result.token) {
-          storeJWTToken(result.token);
-        }
-        navigate("/");
-        return;
-      }
-
-      setError("Unexpected response");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setLoading(false);
-    }
+      // Hook should handle the business logic ie. navigtaion
+      await login(email, password);
+    } catch (err) { }
   };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="border-b">

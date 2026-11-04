@@ -6,18 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
+import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 export default function RegisterFormPage() {
   const [registerAsOrganizer, setRegisterAsOrganizer] = useState(false);
 
   // Birthday max today
   const today = new Date().toISOString().split("T")[0];
   const [form, setForm] = useState({
-    email: "",
     fullName: "",
     phoneNumber: "",
     birthday: "",
-    homeRegionId: "",
   });
 
   const [organizer, setOrganizer] = useState({
@@ -26,30 +24,25 @@ export default function RegisterFormPage() {
     companyEmail: "",
     companyContactName: "",
     description: "",
-    fkRegionId: "",
   });
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const { updateProfile, loading, error } = useUpdateProfile();
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const payload = {
       user: {
-        email: form.email,
         fullName: form.fullName,
         phoneNumber: form.phoneNumber,
         birthday: form.birthday,
-        homeRegionId: form.homeRegionId,
-        role: registerAsOrganizer ? "ORGANIZER" : "ATTENDEE",
       },
       organizer: registerAsOrganizer ? organizer : null,
     };
 
-    console.log("Register payload:", payload);
-
-    // TODO:
-    // const response = await postJSON(...)
-    // storeJWTToken(...)
-    // navigate("/")
+    try {
+      await updateProfile(payload);
+    } catch { }
   }
 
   return (
@@ -82,23 +75,6 @@ export default function RegisterFormPage() {
                 <h2 className="font-semibold text-lg">User Information</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-
-                    <Input
-                      id="email"
-                      type="email"
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          email: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-
                   <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
 
@@ -145,25 +121,6 @@ export default function RegisterFormPage() {
                       required
                     />
                   </div>
-
-                  {/* Left here incase the user can determin their origin 
-                  <div className="space-y-2">
-                    <Label htmlFor="homeRegionId">Home Region</Label>
-
-                    <Input
-                      id="homeRegionId"
-                      placeholder="R01"
-                      value={form.homeRegionId}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          homeRegionId: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-                  */}
                 </div>
               </div>
 
@@ -251,24 +208,6 @@ export default function RegisterFormPage() {
                         }
                       />
                     </div>
-
-                    {/* Left here incase the user can determin their origin 
-                    <div className="space-y-2">
-                      <Label htmlFor="fkRegionId">Organizer Region</Label>
-
-                      <Input
-                        id="fkRegionId"
-                        placeholder="R01"
-                        value={organizer.fkRegionId}
-                        onChange={(e) =>
-                          setOrganizer({
-                            ...organizer,
-                            fkRegionId: e.target.value,
-                          })
-                        }
-                      />
-                    </div>
-*/}
                   </div>
 
                   <div className="space-y-2">

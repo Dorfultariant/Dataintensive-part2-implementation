@@ -37,7 +37,7 @@ API routing to different databases (needs to check e.g. in express middleware th
 /api/events/[all-events, add-event, update-event, remove-event, add-organizer, remove-organizer, purchase-ticket, filtering?]
 /api/tickets/[all-user-tickets, add-user-ticket, filtering?]
 
-Purchase behaviour should probably happen via backend internal routing:
+[OBSOLETE (SEE Purchase hadnling)] Purchase behaviour should probably happen via backend internal routing:
 1. User makes the purchase by pressing "Purchase" which sends request to backend with event and user information
 2. Backend verifies that tickets are still available -> makes the reservation 
 3. Backend checks that "purchase" was successful (somehow?, there should be a payment in users db in payments table done at some point...)
@@ -65,7 +65,17 @@ Exclusion:
 [VERIFY]PurchaseViewWithCardRaised_Or_DrawnFromSide:
     - Initially can just show success message that a purchase has been made
     - Show the ticket on the right side pullup bar
+
 [TODO] Show Handling of purchase (some indication and request from backend)
+    - Show ticket available counts
+    - Able to add multiple tickets (different types, different quantities)
+    - Purchase process:
+        1. Select event
+        2. Select ticket qty and type
+        3. Send order
+        4. Wait for response with cost and status
+        5. Accept order "Purchase"
+        6. Wait for response (success / fail)
 
 [VERIFY]LoginRegisterView:
     - grid, 1 row, 2 col,
@@ -88,10 +98,8 @@ Exclusion:
         - CompanyEmail
         - CompanyContactName
         - Description
-        - Region (list selection / option / predefined values)
 
 [TODO] AddEventView/Page:
+    - Add "/api/events/get-organizer-events" path
     - Event related input fields, to be listed here...
-
-
 

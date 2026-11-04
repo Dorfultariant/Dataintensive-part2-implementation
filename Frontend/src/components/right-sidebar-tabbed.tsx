@@ -3,7 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 
-import type { EventInfoModel, TicketModel, UserModel } from "@/types/models";
+import type { EventDto, TicketModel, UserModel } from "@/types/models";
 
 // type TicketInfo = {
 //   id: string;
@@ -12,43 +12,33 @@ import type { EventInfoModel, TicketModel, UserModel } from "@/types/models";
 // };
 //
 type Props = {
-  selectedEvent: EventInfoModel | null;
+  selectedEvent: EventDto | null;
   tickets: TicketModel[];
   user: UserModel;
 };
 
-export function RightSidebarTabs({
-  selectedEvent,
-  tickets,
-  user,
-}: Props) {
+export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
   const [ticketType, setTicketType] = useState<string>("NORMAL");
 
   return (
     <aside className="w-96 shrink-0 border-l bg-card">
-      <Tabs
-        defaultValue="event"
-        className="flex h-full flex-col"
-      >
+      <Tabs defaultValue="event" className="flex h-full flex-col">
         <TabsList className="mx-4 mt-4 grid grid-cols-3">
           <TabsTrigger value="event">Event</TabsTrigger>
           <TabsTrigger value="tickets">Tickets</TabsTrigger>
           <TabsTrigger value="profile">Profile</TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value="event"
-          className="flex-1 overflow-y-auto p-4"
-        >
+        <TabsContent value="event" className="flex-1 overflow-y-auto p-4">
           {selectedEvent ? (
             <div className="space-y-4 text-left">
-              <h2 className="text-xl font-bold">
-                {selectedEvent.eventName}
-              </h2>
+              <h2 className="text-xl font-bold">{selectedEvent.eventName}</h2>
               <Separator />
               <div>
                 <p className="font-medium">Event Date</p>
-                <p>{selectedEvent.eventTimestamp.toLocaleString().toString()}</p>
+                <p>
+                  {selectedEvent.eventTimestamp.toLocaleString().toString()}
+                </p>
               </div>
               <div>
                 <p className="font-medium">Sale Begins</p>
@@ -76,12 +66,19 @@ export function RightSidebarTabs({
               </div>
               <div>
                 <p className="font-medium">TICKET TYPE</p>
-                <select value={ticketType} onChange={(e) => setTicketType(e.target.value)} className="w-full rounded border p-2">
+                <select
+                  value={ticketType}
+                  onChange={(e) => setTicketType(e.target.value)}
+                  className="w-full rounded border p-2"
+                >
                   <option value="NORMAL">Normal Ticket</option>
                   <option value="VIP">VIP Ticket</option>
                 </select>
               </div>
-              <Button onClick={() => console.log(selectedEvent.eventId, ticketType)} className="w-full">
+              <Button
+                onClick={() => console.log(selectedEvent.eventId, ticketType)}
+                className="w-full"
+              >
                 Purchase Ticket
               </Button>
             </div>
@@ -92,19 +89,11 @@ export function RightSidebarTabs({
           )}
         </TabsContent>
 
-        <TabsContent
-          value="tickets"
-          className="flex-1 overflow-y-auto p-4"
-        >
-          <h2 className="mb-4 text-lg font-semibold">
-            My Tickets
-          </h2>
+        <TabsContent value="tickets" className="flex-1 overflow-y-auto p-4">
+          <h2 className="mb-4 text-lg font-semibold">My Tickets</h2>
           <div className="space-y-3 text-left">
             {tickets.map((ticket) => (
-              <div
-                key={ticket.ticketId}
-                className="rounded-lg border p-3"
-              >
+              <div key={ticket.ticketId} className="rounded-lg border p-3">
                 <div className="font-medium">
                   Status: {ticket.ticketStatus.PAID}
                 </div>
@@ -120,19 +109,12 @@ export function RightSidebarTabs({
               </div>
             ))}
             {tickets.length === 0 && (
-              <p className="text-muted-foreground">
-                No tickets purchased.
-              </p>
+              <p className="text-muted-foreground">No tickets purchased.</p>
             )}
           </div>
         </TabsContent>
-        <TabsContent
-          value="profile"
-          className="flex-1 overflow-y-auto p-4"
-        >
-          <h2 className="mb-4 text-lg font-semibold">
-            Profile
-          </h2>
+        <TabsContent value="profile" className="flex-1 overflow-y-auto p-4">
+          <h2 className="mb-4 text-lg font-semibold">Profile</h2>
 
           <div className="space-y-4 text-left">
             <div>
@@ -155,10 +137,7 @@ export function RightSidebarTabs({
               <p className="font-medium">Joined</p>
               <p>{user.creationDate.toLocaleString().toString()}</p>
             </div>
-            <Button
-              variant="outline"
-              className="w-full"
-            >
+            <Button variant="outline" className="w-full">
               Edit Profile
             </Button>
           </div>
