@@ -39,11 +39,11 @@ export type reserveTicketsBody = {
 
 export type reserveTicketsResponse = {
   payment: {
+    id: string;
     amount: number;
     status: string;
   }
   tickets: {
-    expiresAt: Date;
-    status: TicketStatus;
+    cancelsAt: Date;
   }
 }

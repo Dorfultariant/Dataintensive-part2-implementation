@@ -90,12 +90,12 @@ export async function reserveEventTickets(
 
         return res.status(200).json({
             payment: {
+                id: pendingPayment.paymentId,
                 amount: pendingPayment.amount,
                 status: pendingPayment.paymentStatus
             },
             tickets: {
-                expiresAt: pendingPayment.cancelsAt,
-                status: "RESERVED" as unknown as TicketStatus
+                cancelsAt: pendingPayment.cancelsAt,
             }
         })
 
