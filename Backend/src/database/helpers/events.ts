@@ -25,9 +25,7 @@ function mapLocation(row: Record<string, unknown>): LocationModel {
   };
 }
 
-function mapOrganizer(
-  row: Record<string, unknown>,
-): OrganizerModel {
+function mapOrganizer(row: Record<string, unknown>): OrganizerModel {
   return {
     organizerId: String(row.organizer_id),
     organizationName: String(row.organization_name),
@@ -40,9 +38,7 @@ function mapOrganizer(
   };
 }
 
-function mapEvent(
-  row: Record<string, unknown>,
-): EventModel {
+function mapEvent(row: Record<string, unknown>): EventModel {
   return {
     eventId: String(row.event_id),
     eventName: String(row.event_name),
@@ -65,10 +61,7 @@ export type EventDetails = {
   region: RegionModel;
 };
 
-
-async function getRegionById(
-  regionId: string,
-): Promise<RegionModel | null> {
+async function getRegionById(regionId: string): Promise<RegionModel | null> {
   const res = await eventsDb.query(
     `SELECT * FROM app.region WHERE region_id = $1`,
     [regionId],
@@ -88,7 +81,6 @@ async function getRegionByCode(
   return res.rows[0] ? mapRegion(res.rows[0]) : null;
 }
 
-
 async function getAllRegions(): Promise<RegionModel[]> {
   const res = await eventsDb.query(`
     SELECT * FROM app.region ORDER BY region_code
@@ -97,10 +89,9 @@ async function getAllRegions(): Promise<RegionModel[]> {
   return res.rows.map(mapRegion);
 }
 
-async function createRegion(
-  regionCode: string,
-): Promise<RegionModel> {
-  const res = await eventsDb.query(`
+async function createRegion(regionCode: string): Promise<RegionModel> {
+  const res = await eventsDb.query(
+    `
     INSERT INTO app.region
     (region_code)
     VALUES ($1)
@@ -156,13 +147,7 @@ async function createLocation(
       VALUES
         ($1,$2,$3,$4,$5)
       RETURNING *`,
-    [
-      country,
-      city,
-      street,
-      postalcode,
-      regionId,
-    ],
+    [country, city, street, postalcode, regionId],
   );
 
   if (!res.rows[0]) {
@@ -178,6 +163,17 @@ async function getOrganizerById(
   const res = await eventsDb.query(
     `SELECT * FROM app.organizer WHERE organizer_id = $1`,
     [organizerId],
+  );
+
+  return res.rows[0] ? mapOrganizer(res.rows[0]) : null;
+}
+
+async function getOrganizerByUserId(
+  userId: string,
+): Promise<OrganizerModel | null> {
+  const res = await eventsDb.query(
+    `SELECT * FROM app.organizer WHERE user_id = $1`,
+    [userId],
   );
 
   return res.rows[0] ? mapOrganizer(res.rows[0]) : null;
@@ -202,6 +198,7 @@ async function createOrganizer(
   companyEmail: string,
   companyContactName: string,
   description: string,
+  userId: string,
   regionId: string,
 ): Promise<OrganizerModel> {
   const res = await eventsDb.query(
@@ -212,9 +209,10 @@ async function createOrganizer(
           company_contact_name,
           description,
           joined,
+          user_id,
           fk_region_id)
        VALUES
-         ($1,$2,$3,$4,$5,NOW(),$6)
+         ($1,$2,$3,$4,$5,NOW(),$6,$7)
        RETURNING *`,
     [
       organizationName,
@@ -222,6 +220,7 @@ async function createOrganizer(
       companyEmail,
       companyContactName,
       description,
+      userId,
       regionId,
     ],
   );
@@ -233,9 +232,7 @@ async function createOrganizer(
   return mapOrganizer(res.rows[0]);
 }
 
-async function getEventById(
-  eventId: string,
-): Promise<EventModel | null> {
+async function getEventById(eventId: string): Promise<EventModel | null> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event WHERE event_id = $1`,
     [eventId],
@@ -262,9 +259,7 @@ async function getEventsByOrganizer(
   return res.rows.map(mapEvent);
 }
 
-async function getEventsByLocation(
-  locationId: string,
-): Promise<EventModel[]> {
+async function getEventsByLocation(locationId: string): Promise<EventModel[]> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event
         WHERE fk_location_id = $1
@@ -323,30 +318,22 @@ async function createEvent(
   return mapEvent(res.rows[0]);
 }
 
-async function getEventDetails(
-  eventId: string,
-): Promise<EventDetails | null> {
+async function getEventDetails(eventId: string): Promise<EventDetails | null> {
   const event = await getEventById(eventId);
 
   if (!event) {
     return null;
   }
 
-  const organizer = await getOrganizerById(
-    event.fkOrganizerId,
-  );
+  const organizer = await getOrganizerById(event.fkOrganizerId);
 
-  const location = await getLocationById(
-    event.fkLocationId,
-  );
+  const location = await getLocationById(event.fkLocationId);
 
   if (!organizer || !location) {
     return null;
   }
 
-  const region = await getRegionById(
-    location.fkRegionId,
-  );
+  const region = await getRegionById(location.fkRegionId);
 
   if (!region) {
     return null;
@@ -360,7 +347,6 @@ async function getEventDetails(
   };
 }
 
-
 // We use queryhelpers within query helpers, so slightly different method of defining the helpers.
 export default {
   getRegionById,
@@ -371,6 +357,7 @@ export default {
   getLocationsByRegion,
   createLocation,
   getOrganizerById,
+  getOrganizerByUserId,
   getOrganizersByRegion,
   createOrganizer,
   getEventById,

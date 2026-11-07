@@ -1,8 +1,8 @@
 /*
-* NOTE: USE THIS FOR PROTECTED ROUTES AS MIDDLEWARE
-* */
+ * NOTE: USE THIS FOR PROTECTED ROUTES AS MIDDLEWARE
+ * */
 
-import { config } from "../utils/config"
+import { config } from "../utils/config";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
@@ -15,6 +15,7 @@ export type AuthenticatedRequest = Request & {
   authUser?: {
     userId: string;
     email: string;
+    organizerId: string | null;
   };
 };
 
@@ -24,6 +25,7 @@ export type AuthenticatedRequest = Request & {
 type JwtPayload = {
   userId: string;
   email: string;
+  organizerId: string | null;
 };
 
 /**
@@ -40,7 +42,7 @@ export function authenticateToken(
   }
 
   const token = authHeader.slice("Bearer ".length);
-  // WARNING: PLEASE Define in .env 
+  // WARNING: PLEASE Define in .env
   const jwtSec: string = config.jwtSecret;
 
   try {
@@ -48,6 +50,7 @@ export function authenticateToken(
     req.authUser = {
       userId: payload.userId,
       email: payload.email,
+      organizerId: payload.organizerId,
     };
     next();
   } catch {

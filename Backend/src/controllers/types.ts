@@ -1,9 +1,10 @@
-import { RoleEnum, TicketStatus } from"../database/models"
+import { RoleEnum, TicketStatus } from "../database/models";
 
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
   authenticated: boolean;
   token?: string;
+  hasProfile: boolean;
   user: {
     email: string;
   };
@@ -14,12 +15,22 @@ export type PasswordLoginBody = {
   password: string;
 };
 
-
-export type profileUpdateBody = {
+export type UpdateUserForm = {
   fullName: string;
   phoneNumber: string;
   birthday: Date;
-  role: RoleEnum;
+};
+
+// From frontend side
+export type profileUpdateBody = {
+  user: UpdateUserForm;
+  organizer: {
+    organizationName: string;
+    companyName: string;
+    companyEmail: string;
+    companyContactName: string;
+    description: string;
+  } | null;
 };
 
 export type profileDataResponse = {
@@ -29,21 +40,21 @@ export type profileDataResponse = {
   birthday: Date;
   role: RoleEnum;
   createdAt: Date;
-}
+};
 
 export type reserveTicketsBody = {
   eventId: string;
   vipCount: number;
   normalCount: number;
-}
+};
 
 export type reserveTicketsResponse = {
   payment: {
     id: string;
     amount: number;
     status: string;
-  }
+  };
   tickets: {
     cancelsAt: Date;
-  }
-}
+  };
+};
