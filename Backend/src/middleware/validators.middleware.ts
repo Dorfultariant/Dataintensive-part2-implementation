@@ -66,3 +66,15 @@ export const validateNormalCount = [
   .isInt({ min: 0 })
   .withMessage("Invalid normalCount! Must be a non-negative integer.")
 ]
+
+export const validatePaymentId = [
+  body("paymentId")
+  .isUUID()
+  .withMessage("Invalid paymentId! Must be UUID type.")
+]
+
+export const validateEventId = [
+  body("paymentId")
+  .isUUID()
+  .withMessage("Invalid paymentId! Must be UUID type.")
+]

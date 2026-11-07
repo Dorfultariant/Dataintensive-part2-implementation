@@ -27,7 +27,7 @@ router.get(
   "/get-organizer-events",
   authenticateToken,
   authorizeByRole("organizer", "admin"),
-  getAllOrganizersEvents,
+  helloThere,
 );
 
 // Route for adding an event (user must be authenticated as organizer or admin)

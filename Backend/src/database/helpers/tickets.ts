@@ -60,5 +60,62 @@ export default {
       paymentId
     ]);
     return res.rows[0] ? mapTicket(res.rows[0]) : null;
-  }
+  },
+
+    async getTicketsByPaymentId(paymentId: string): Promise<TicketModel[] | null> {
+    const res = await ticketsDb.query(`
+      SELECT * FROM app.ticket WHERE payment_id = $1
+      `, [paymentId],)
+    return res.rows[0] ? res.rows.map(mapTicket) : null;
+  },
+
+  async updateTicketStatus(
+    ticketId: string,
+    status: TicketStatus
+  ): Promise<TicketModel | null> {
+    const res = await ticketsDb.query(`
+      UPDATE app.ticket
+      SET ticket_status = $1
+      WHERE ticket_id = $2
+      RETURNING *
+    `, [
+      TicketStatus[status],
+      ticketId
+    ]);
+    return res.rows[0] ? mapTicket(res.rows[0]) : null;
+  },
+
+  async updateTicketPurchaseTime(
+    ticketId: string,
+    purchaseTime: Date | null
+  ): Promise<TicketModel | null> {
+    const res = await ticketsDb.query(`
+      UPDATE app.ticket
+      SET purchase_time = $1
+      WHERE ticket_id = $2
+      RETURNING *
+    `, [
+      purchaseTime,
+      ticketId
+    ]);
+    return res.rows[0] ? mapTicket(res.rows[0]) : null;
+  },
+
+  async updateTicketCancelsAt(
+    ticketId: string,
+    cancelsAt: Date | null
+  ): Promise<TicketModel | null> {
+    const res = await ticketsDb.query(`
+      UPDATE app.ticket
+      SET cancels_at = $1
+      WHERE ticket_id = $2
+      RETURNING *
+    `, [
+      cancelsAt,
+      ticketId
+    ]);
+    return res.rows[0] ? mapTicket(res.rows[0]) : null;
+  },
 };
+
+

@@ -1,4 +1,4 @@
-import { RoleEnum, TicketStatus } from "../database/models";
+import { PaymentEnum, RoleEnum, TicketStatus } from "../database/models";
 
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
@@ -58,3 +58,17 @@ export type reserveTicketsResponse = {
     cancelsAt: Date;
   };
 };
+
+export type completePaymentBody = {
+  paymentId: string;
+  authorizePayment: boolean;
+}
+
+export type completePaymentResponse = {
+  payment: {
+    id: string;
+    amount: number;
+    status: PaymentEnum;
+    paymentTime: Date;
+  };
+}
