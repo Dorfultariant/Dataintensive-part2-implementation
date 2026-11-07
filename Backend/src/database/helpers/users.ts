@@ -7,7 +7,6 @@ import {
   PaymentEnum,
 } from "../models";
 
-
 /* Mappers for translating between typescript models and postgresql tables */
 function mapUser(row: Record<string, unknown>): UserModel {
   return {
@@ -43,9 +42,7 @@ function mapPayment(row: Record<string, unknown>): PaymentModel {
 }
 
 export default {
-  async getUserById(
-    userId: string,
-  ): Promise<UserModel | null> {
+  async getUserById(userId: string): Promise<UserModel | null> {
     const res = await usersDb.query(
       `SELECT * FROM app.user
      WHERE user_id = $1`,
@@ -55,9 +52,7 @@ export default {
     return res.rows[0] ? mapUser(res.rows[0]) : null;
   },
 
-  async getUserByEmail(
-    email: string,
-  ): Promise<UserModel | null> {
+  async getUserByEmail(email: string): Promise<UserModel | null> {
     const res = await usersDb.query(
       `SELECT * FROM app.user
      WHERE email = $1`,
@@ -67,10 +62,7 @@ export default {
     return res.rows[0] ? mapUser(res.rows[0]) : null;
   },
 
-  async createUser(
-    email: string,
-    homeRegionId: string
-  ): Promise<UserModel> {
+  async createUser(email: string, homeRegionId: string): Promise<UserModel> {
     const res = await usersDb.query(
       `INSERT INTO app.user (
       email,
@@ -78,11 +70,8 @@ export default {
     )
       VALUES ($1,$2)
       RETURNING *`,
-      [
-        email,
-        homeRegionId,
-      ],
-    )
+      [email, homeRegionId],
+    );
     if (!res.rows[0]) {
       throw new Error("Database returned no rows");
     }
@@ -105,13 +94,7 @@ export default {
       role = $4
       WHERE user_id = $5
       RETURNING *`,
-      [
-        fullName,
-        phoneNumber,
-        birthday,
-        role,
-        userId
-      ],
+      [fullName, phoneNumber, birthday, role, userId],
     );
 
     if (!res.rows[0]) {
@@ -121,9 +104,7 @@ export default {
     return mapUser(res.rows[0]);
   },
 
-  async getAuthByUserId(
-    userId: string,
-  ): Promise<AuthModel | null> {
+  async getAuthByUserId(userId: string): Promise<AuthModel | null> {
     const res = await usersDb.query(
       `SELECT *
      FROM app.authentication
@@ -134,10 +115,7 @@ export default {
     return res.rows[0] ? mapAuth(res.rows[0]) : null;
   },
 
-  async createAuth(
-    userId: string,
-    passwordHash: string,
-  ): Promise<AuthModel> {
+  async createAuth(userId: string, passwordHash: string): Promise<AuthModel> {
     const res = await usersDb.query(
       `INSERT INTO app.authentication (
         password_hash,
@@ -151,10 +129,7 @@ export default {
     return mapAuth(res.rows[0]);
   },
 
-  async updatePassword(
-    userId: string,
-    passwordHash: string,
-  ): Promise<void> {
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
     await usersDb.query(
       `UPDATE app.authentication
         SET password_hash = $1
@@ -163,9 +138,7 @@ export default {
     );
   },
 
-  async getPaymentById(
-    paymentId: string,
-  ): Promise<PaymentModel | null> {
+  async getPaymentById(paymentId: string): Promise<PaymentModel | null> {
     const res = await usersDb.query(
       `SELECT *
        FROM app.payment
@@ -176,9 +149,7 @@ export default {
     return res.rows[0] ? mapPayment(res.rows[0]) : null;
   },
 
-  async getPaymentsByUser(
-    userId: string,
-  ): Promise<PaymentModel[]> {
+  async getPaymentsByUser(userId: string): Promise<PaymentModel[]> {
     const res = await usersDb.query(
       `SELECT *
        FROM app.payment
@@ -205,6 +176,5 @@ export default {
     );
 
     return mapPayment(res.rows[0]);
-  }
+  },
 };
-
