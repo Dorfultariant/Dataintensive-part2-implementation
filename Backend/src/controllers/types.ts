@@ -1,4 +1,4 @@
-import { RoleEnum, TicketStatus } from "../database/models";
+import { PaymentEnum, PaymentModel, RoleEnum, TicketStatus, UserModel } from "../database/models";
 
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
@@ -58,3 +58,73 @@ export type reserveTicketsResponse = {
     cancelsAt: Date;
   };
 };
+
+export type completePaymentBody = {
+  paymentId: string;
+  authorizePayment: boolean;
+}
+
+export type completePaymentResponse = {
+  payment: {
+    id: string;
+    amount: number;
+    status: PaymentEnum;
+    paymentTime: Date;
+  };
+}
+
+export type payment = {
+  id: string,
+  amount: number,
+  creation_time: Date,
+  payment_time: Date,
+}
+
+export type paymentsResponse = {
+  payments: payment[]
+}
+
+export function mapReserveTicketResponse(pendingPayment: PaymentModel): reserveTicketsResponse {
+  return {
+    payment: {
+      id: pendingPayment.paymentId,
+      amount: pendingPayment.amount,
+      status: pendingPayment.paymentStatus,
+    },
+    tickets: {
+      cancelsAt: pendingPayment.cancelsAt,
+    },  
+  }
+}
+
+export function mapPaymentResponse(payment: PaymentModel): completePaymentResponse {
+  return {
+    payment: {
+      id: payment.paymentId,
+      amount: payment.amount,
+      status: payment.paymentStatus,
+      paymentTime: payment.paymentTime,
+    }
+  };
+}
+
+export function mapPaymentList(payments: PaymentModel[]): paymentsResponse {
+  const paymentList: payment[] =  payments.map(({ paymentId, amount, creationTime, paymentTime }) => ({ 
+      id: paymentId,
+      amount: amount,
+      creation_time: creationTime,
+      payment_time: paymentTime
+    }));
+  return {payments: paymentList};
+}
+
+export function mapProfileDataResponse(user: UserModel): profileDataResponse {
+  return {
+    email: user.email,
+    fullName: user.fullName,
+    phoneNumber: user.phoneNumber,
+    birthday: user.birthday,
+    role: user.role,
+    createdAt: user.creationDate,
+  };
+}

@@ -8,6 +8,7 @@ import {
   PaymentModel,
   EventModel,
   RoleEnum,
+  PaymentEnum,
 } from "../database/models";
 
 export async function updateUserProfile(
@@ -71,4 +72,44 @@ export async function createPayment(
     throw new AppError("Payment could not be created", 500);
   }
   return payment;
+}
+
+export async function getPaymentById(paymentId: string): Promise<PaymentModel> {
+  const payment: PaymentModel | null = await db_user.getPaymentById(paymentId);
+  if (!payment) {
+    throw new AppError("Payment was not found", 404);
+  }
+  return payment;
+}
+
+export async function updatePaymentStatus(
+  paymentId: string,
+  status: PaymentEnum,
+  requestTime: number
+): Promise<PaymentModel> {
+  const payment: PaymentModel | null = await db_user.getPaymentById(paymentId);
+  if (!payment) {
+    throw new AppError("Payment was not found", 404);
+  };
+  let updatedPayment: PaymentModel | null = await db_user.updatePaymentStatus(
+    paymentId,
+    status,
+  );
+  if (status === PaymentEnum.COMPLETED){ // set payment time and remove cancels_at date
+    updatedPayment = await db_user.updatePaymentPayTime(paymentId, new Date(requestTime));
+    updatedPayment = await db_user.updatePaymentCancelsAt(paymentId, null);
+  }
+  if (!updatedPayment) {
+    throw new AppError("Payment status could not be updated", 500);
+  }
+  return updatedPayment;
+}
+
+
+export async function getCompletePaymentsByUserId(userId: string): Promise<PaymentModel[]> {
+  const paymentList: PaymentModel[] | null = await db_user.getCompletePaymentsByUser(userId);
+  if (!paymentList) {
+    throw new AppError("Payments could not be get", 500);
+  };
+  return paymentList
 }

@@ -7,6 +7,8 @@ import {
   reserveEventTickets,
   updateUserProfile,
   getUserProfile,
+  completePayment,
+  getCompleteUserPayments
 } from "../controllers/user.controller";
 import { Router } from "express";
 import { loginPassword } from "../controllers/auth.controller";
@@ -20,6 +22,8 @@ import {
   validateRole,
   validateVipCount,
   validateNormalCount,
+  validatePaymentId,
+  validateEventId,
 } from "../middleware/validators.middleware";
 import { validResultHandler } from "../middleware/validation.handler";
 import { authorizeByRole } from "../middleware/authorization.middleware";
@@ -63,14 +67,23 @@ router.patch(
 //
 
 // Route for fetching all user's payments
-router.get("/all-user-payments", authenticateToken, helloThere); // Add real controller function
+router.get("/all-user-payments", 
+  authenticateToken, 
+  getCompleteUserPayments
+);
 
 // Route for making a payment for a ticket
-router.post("/make-payment", authenticateToken, helloThere); // Add real controller function
+router.post("/make-payment", 
+  authenticateToken,
+  validatePaymentId,
+  validResultHandler,
+  completePayment,
+);
 
 router.post(
   "/reserve-tickets",
   authenticateToken,
+  validateEventId,
   validateVipCount,
   validateNormalCount,
   validResultHandler,

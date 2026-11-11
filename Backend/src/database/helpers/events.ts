@@ -243,7 +243,7 @@ async function getEventById(eventId: string): Promise<EventModel | null> {
 
 async function getAllEvents(): Promise<EventModel[]> {
   const res = await eventsDb.query(`
-    SELECT * FROM app.event ORDER BY event_date`);
+    SELECT * FROM app.event ORDER BY event_timestamp`);
 
   return res.rows.map(mapEvent);
 }

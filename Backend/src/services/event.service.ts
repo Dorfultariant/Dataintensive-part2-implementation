@@ -37,3 +37,11 @@ export async function createOrganizer(
 
   return org;
 }
+
+export async function getAllEvents() {
+  const events: EventModel[] | null = await db_events.getAllEvents(); 
+  if (!events) {
+    throw new AppError("No events found", 404);
+  }
+  return events;
+}

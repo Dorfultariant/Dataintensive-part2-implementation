@@ -31,7 +31,7 @@ const port = process.env.PORT || 3001;
 app.use(express.json());
 
 app.use(errorHandler);
-
+console.log("")
 app.get("/api/hello", (_req, res) => {
   res.json({ message: "Hello there!" });
 });

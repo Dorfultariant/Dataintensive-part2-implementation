@@ -149,12 +149,12 @@ export default {
     return res.rows[0] ? mapPayment(res.rows[0]) : null;
   },
 
-  async getPaymentsByUser(userId: string): Promise<PaymentModel[]> {
+  async getCompletePaymentsByUser(userId: string): Promise<PaymentModel[]> {
     const res = await usersDb.query(
       `SELECT *
        FROM app.payment
-        WHERE fk_user_id = $1`,
-      [userId],
+        WHERE fk_user_id = $1 AND payment_status = $2`,
+      [userId, PaymentEnum.COMPLETED],
     );
 
     return res.rows.map(mapPayment);
@@ -176,5 +176,50 @@ export default {
     );
 
     return mapPayment(res.rows[0]);
+  },
+
+  async updatePaymentStatus(
+    paymentId: string,
+    status: PaymentEnum,
+  ): Promise<PaymentModel | null> {
+    const res = await usersDb.query(
+      `UPDATE app.payment
+      SET payment_status = $1
+      WHERE payment_id = $2
+      RETURNING *`,
+      [PaymentEnum[status], paymentId],
+    );
+    
+    return res.rows[0] ? mapPayment(res.rows[0]) : null;
+  },
+
+    async updatePaymentCancelsAt(
+    paymentId: string,
+    cancelsAt: Date | null,
+  ): Promise<PaymentModel | null> {
+    const res = await usersDb.query(
+      `UPDATE app.payment
+      SET cancels_at = $1
+      WHERE payment_id = $2
+      RETURNING *`,
+      [cancelsAt, paymentId],
+    );
+    
+    return res.rows[0] ? mapPayment(res.rows[0]) : null;
+  },
+
+  async updatePaymentPayTime(
+    paymentId: string,
+    paymentTime: Date,
+  ): Promise<PaymentModel | null> {
+    const res = await usersDb.query(
+      `UPDATE app.payment
+      SET payment_time = $1
+      WHERE payment_id = $2
+      RETURNING *`,
+      [paymentTime, paymentId],
+    );
+    
+    return res.rows[0] ? mapPayment(res.rows[0]) : null;
   },
 };
