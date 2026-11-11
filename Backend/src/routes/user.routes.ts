@@ -7,7 +7,8 @@ import {
   reserveEventTickets,
   updateUserProfile,
   getUserProfile,
-  completePayment
+  completePayment,
+  getCompleteUserPayments
 } from "../controllers/user.controller";
 import { Router } from "express";
 import { loginPassword } from "../controllers/auth.controller";
@@ -68,7 +69,7 @@ router.patch(
 // Route for fetching all user's payments
 router.get("/all-user-payments", 
   authenticateToken, 
-  helloThere
+  getCompleteUserPayments
 );
 
 // Route for making a payment for a ticket

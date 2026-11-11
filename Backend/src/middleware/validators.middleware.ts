@@ -74,7 +74,7 @@ export const validatePaymentId = [
 ]
 
 export const validateEventId = [
-  body("paymentId")
+  body("eventId")
   .isUUID()
-  .withMessage("Invalid paymentId! Must be UUID type.")
+  .withMessage("Invalid eventId! Must be UUID type.")
 ]

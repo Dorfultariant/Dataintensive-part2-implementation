@@ -104,3 +104,12 @@ export async function updatePaymentStatus(
   }
   return updatedPayment;
 }
+
+
+export async function getCompletePaymentsByUserId(userId: string): Promise<PaymentModel[]> {
+  const paymentList: PaymentModel[] | null = await db_user.getCompletePaymentsByUser(userId);
+  if (!paymentList) {
+    throw new AppError("Payments could not be get", 500);
+  };
+  return paymentList
+}

@@ -6,6 +6,11 @@ import {
   reserveTicketsBody,
   completePaymentBody,
   completePaymentResponse,
+  paymentsResponse,
+  mapProfileDataResponse,
+  mapPaymentList,
+  mapPaymentResponse,
+  mapReserveTicketResponse
 } from "./types";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 import { AppError } from "../utils/errors";
@@ -25,17 +30,6 @@ import {
 /* 
     Controller functions for the event route 
 */
-
-function mapProfileDataresponse(user: UserModel): profileDataResponse {
-  return {
-    email: user.email,
-    fullName: user.fullName,
-    phoneNumber: user.phoneNumber,
-    birthday: user.birthday,
-    role: user.role,
-    createdAt: user.creationDate,
-  };
-}
 
 export async function updateUserProfile(
   req: AuthenticatedRequest,
@@ -74,7 +68,7 @@ export async function updateUserProfile(
       );
     }
 
-    const resp: profileDataResponse = mapProfileDataresponse(user);
+    const resp: profileDataResponse = mapProfileDataResponse(user);
 
     return res.status(200).json(resp);
   } catch (e: unknown) {
@@ -95,7 +89,7 @@ export async function getUserProfile(
 
     const user = await UserService.getUserProfile(userId);
 
-    const resp: profileDataResponse = mapProfileDataresponse(user);
+    const resp: profileDataResponse = mapProfileDataResponse(user);
 
     return res.status(200).json(resp);
   } catch (e: unknown) {
@@ -115,7 +109,7 @@ export async function reserveEventTickets(
     const { userId, email } = req.authUser;
 
     const body: reserveTicketsBody = req.body;
-    if (!body.eventId || body.vipCount < 0 || body.normalCount < 0) {
+    if (!body.eventId || (body.vipCount < 1 && body.normalCount < 1)) {
       throw new AppError("Invalid ticket data", 400);
     }
     // querry event for ticket prices and deciding expiration time for tickets
@@ -137,22 +131,13 @@ export async function reserveEventTickets(
       cancelAt,
     );
 
-    return res.status(200).json({
-      payment: {
-        id: pendingPayment.paymentId,
-        amount: pendingPayment.amount,
-        status: pendingPayment.paymentStatus,
-      },
-      tickets: {
-        cancelsAt: pendingPayment.cancelsAt,
-      },
-    });
+    return res.status(200).json(mapReserveTicketResponse(pendingPayment));
   } catch (e: unknown) {
     next(e);
   }
 }
 
-async function updatePaymentStatus(
+async function updatePaymentStatus( // function for updating tickets' status and related payment's status
   paymentId: string, 
   tickets: TicketModel[], 
   ticketStatus: TicketStatus,
@@ -168,17 +153,6 @@ async function updatePaymentStatus(
     requestTime
   );
   return payment;
-}
-
-function mapPaymentResponse(payment: PaymentModel): completePaymentResponse {
-  return {
-    payment: {
-      id: payment.paymentId,
-      amount: payment.amount,
-      status: payment.paymentStatus,
-      paymentTime: payment.paymentTime,
-    }
-  };
 }
 
 export async function completePayment(
@@ -197,9 +171,12 @@ export async function completePayment(
     const requestTime: number = Date.now(); // use this to check if the payment has expired
     const { userId, email } = req.authUser;
     let payment: PaymentModel = await UserService.getPaymentById(body.paymentId); //throws error if not found
+    if (payment.paymentStatus === PaymentEnum.COMPLETED) { // check if the payment is already complete
+      throw new AppError("Payment is already complete!", 400)
+    }
     const tickets: TicketModel[] = await TicketService.getTicketsByPaymentId(body.paymentId);
 
-    if (payment.cancelsAt.getTime() < requestTime) {
+    if (payment.cancelsAt.getTime() < requestTime) { // check that the payment is still valid to be completed
       await updatePaymentStatus(body.paymentId, tickets, TicketStatus.CANCELLED, PaymentEnum.FAILED, requestTime); // update payment status to failed
       throw new AppError("Payment has expired", 400);
     }
@@ -215,6 +192,25 @@ export async function completePayment(
     }
     return res.status(200).json(mapPaymentResponse(payment));
   } catch (e: unknown) {
+    next(e);
+  }
+}
+
+export async function getCompleteUserPayments(
+  req: AuthenticatedRequest,
+  res: Response<paymentsResponse>,
+  next: NextFunction
+) {
+  try {
+    if (!req.authUser) {
+      throw new AppError("Unauthorized: client must be authenticated", 401);
+    };
+    const { userId, email } = req.authUser;
+    const paymentList: PaymentModel[] = await UserService.getCompletePaymentsByUserId(userId);
+
+    return res.status(200).json(mapPaymentList(paymentList));
+
+  } catch (e) {
     next(e);
   }
 }

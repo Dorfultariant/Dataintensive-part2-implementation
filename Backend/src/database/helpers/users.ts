@@ -149,12 +149,12 @@ export default {
     return res.rows[0] ? mapPayment(res.rows[0]) : null;
   },
 
-  async getPaymentsByUser(userId: string): Promise<PaymentModel[]> {
+  async getCompletePaymentsByUser(userId: string): Promise<PaymentModel[]> {
     const res = await usersDb.query(
       `SELECT *
        FROM app.payment
-        WHERE fk_user_id = $1`,
-      [userId],
+        WHERE fk_user_id = $1 AND payment_status = $2`,
+      [userId, PaymentEnum.COMPLETED],
     );
 
     return res.rows.map(mapPayment);
