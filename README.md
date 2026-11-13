@@ -27,6 +27,17 @@ We are trying to setup a Docker environment for easier local development process
 - Database 3 
 
 
+```
+$ docker compose up [-d]
+
+# Once atleast "backend" service is up:
+$ docker compose exec backend npm run seed
+## , which will create a mockdata with parameters defined in ./Backend/src/mock/constants.ts
+
+Then, navigating to the website: localhost:5173  , should provide view with multiple mocked events
+
+```
+
 
 
 
