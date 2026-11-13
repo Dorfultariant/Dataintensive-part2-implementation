@@ -46,8 +46,8 @@ export type EventDto = {
   eventId: string;
   eventName: string;
   description: string;
-  eventTimestamp: string;
-  publishDate: string;
+  eventDate: Date;
+  publishDate: Date;
   maxVipTickets: number;
   availableVipTickets: number;
   maxNormalTickets: number;
@@ -133,6 +133,24 @@ export type TicketModel = {
   fkUserId: string;
   fkEventId: string;
   fkPaymentId: string;
+};
+
+// directly from backend
+export type reserveTicketsBody = {
+  eventId: string;
+  vipCount: number;
+  normalCount: number;
+};
+
+export type reserveTicketsResponse = {
+  payment: {
+    id: string;
+    amount: number;
+    status: string;
+  };
+  tickets: {
+    cancelsAt: Date;
+  };
 };
 
 // REQUEST SPECIFICS

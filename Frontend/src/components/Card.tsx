@@ -35,7 +35,7 @@ export function EventCard({ event, onPurchase }: EventCardProps) {
           <div>
             <label className="text-xs font-medium">Event Date</label>
             <div className="border p-2">
-              {new Date(event.eventTimestamp).toLocaleString("fi-FI", {
+              {new Date(event.eventDate).toLocaleString("fi-FI", {
                 year: "numeric",
                 month: "2-digit",
                 day: "2-digit",
