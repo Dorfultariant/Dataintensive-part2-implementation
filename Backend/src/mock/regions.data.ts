@@ -1,0 +1,17 @@
+export const REGION_CODES = [
+  "FI",
+  "SE",
+  "NO",
+  "DK",
+  "EE",
+  "LV",
+  "LT",
+  "DE",
+  "FR",
+  "NL",
+  "BE",
+  "PL",
+  "GB",
+  "ES",
+  "IT",
+] as const;
