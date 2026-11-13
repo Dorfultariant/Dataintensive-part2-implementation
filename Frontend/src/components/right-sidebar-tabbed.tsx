@@ -3,7 +3,13 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 
-import type { EventDto, TicketModel, UserModel } from "@/types/models";
+import type {
+  EventDto,
+  TicketModel,
+  reserveTicketsBody,
+  reserveTicketsResponse,
+  UserModel,
+} from "@/types/models";
 
 // type TicketInfo = {
 //   id: string;
@@ -13,15 +19,24 @@ import type { EventDto, TicketModel, UserModel } from "@/types/models";
 //
 type Props = {
   selectedEvent: EventDto | null;
-  tickets: TicketModel[];
+  usersTickets: TicketModel[];
   user: UserModel;
 };
 
-export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
-  const [ticketType, setTicketType] = useState<string>("NORMAL");
+export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
+  const [tickets, setTickets] = useState({ vipCount: 0, normalCount: 1 });
+  let totalCost = 0;
+  if (selectedEvent) {
+    totalCost =
+      tickets.normalCount * selectedEvent.normalPrice +
+      tickets.vipCount * selectedEvent.vipPrice;
+  }
+  async function handlePurchase() {
+    console.log(`Event purchase: `, tickets);
+  }
 
   return (
-    <aside className="w-96 shrink-0 border-l bg-card">
+    <aside className="sticky top-0 h-screen w-96 shrink-0 border-l bg-card">
       <Tabs defaultValue="event" className="flex h-full flex-col">
         <TabsList className="mx-4 mt-4 grid grid-cols-3">
           <TabsTrigger value="event">Event</TabsTrigger>
@@ -36,9 +51,7 @@ export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
               <Separator />
               <div>
                 <p className="font-medium">Event Date</p>
-                <p>
-                  {selectedEvent.eventTimestamp.toLocaleString().toString()}
-                </p>
+                <p>{selectedEvent.eventDate.toLocaleString().toString()}</p>
               </div>
               <div>
                 <p className="font-medium">Sale Begins</p>
@@ -65,20 +78,52 @@ export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
                 <p>{selectedEvent.normalPrice.toFixed(2)} €</p>
               </div>
               <div>
-                <p className="font-medium">TICKET TYPE</p>
-                <select
-                  value={ticketType}
-                  onChange={(e) => setTicketType(e.target.value)}
-                  className="w-full rounded border p-2"
-                >
-                  <option value="NORMAL">Normal Ticket</option>
-                  <option value="VIP">VIP Ticket</option>
-                </select>
+                <p className="font-medium">Available Tickets</p>
+                <p>VIP: {selectedEvent.availableVipTickets}</p>
+                <p>Normal: {selectedEvent.availableNormalTickets}</p>
               </div>
-              <Button
-                onClick={() => console.log(selectedEvent.eventId, ticketType)}
-                className="w-full"
-              >
+              <div className="space-y-3">
+                <p className="font-medium">Ticket Quantities</p>
+                <div>
+                  <label className="mb-1 block text-sm">Normal Tickets</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={selectedEvent.availableNormalTickets}
+                    value={tickets.normalCount}
+                    onChange={(e) =>
+                      setTickets({
+                        ...tickets,
+                        normalCount: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded border p-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm">VIP Tickets</label>
+
+                  <input
+                    type="number"
+                    min={0}
+                    max={selectedEvent.availableVipTickets}
+                    value={tickets.vipCount}
+                    onChange={(e) =>
+                      setTickets({
+                        ...tickets,
+                        vipCount: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded border p-2"
+                  />
+                </div>
+              </div>{" "}
+              <div>
+                <p className="font-medium">Total</p>
+
+                <p>{totalCost.toFixed(2)} €</p>
+              </div>
+              <Button onClick={handlePurchase} className="w-full">
                 Purchase Ticket
               </Button>
             </div>
@@ -89,10 +134,13 @@ export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
           )}
         </TabsContent>
 
-        <TabsContent value="tickets" className="flex-1 overflow-y-auto p-4">
+        <TabsContent
+          value="usersTickets"
+          className="flex-1 overflow-y-auto p-4"
+        >
           <h2 className="mb-4 text-lg font-semibold">My Tickets</h2>
           <div className="space-y-3 text-left">
-            {tickets.map((ticket) => (
+            {usersTickets?.map((ticket) => (
               <div key={ticket.ticketId} className="rounded-lg border p-3">
                 <div className="font-medium">
                   Status: {ticket.ticketStatus.PAID}
@@ -108,7 +156,7 @@ export function RightSidebarTabs({ selectedEvent, tickets, user }: Props) {
                 </div>
               </div>
             ))}
-            {tickets.length === 0 && (
+            {usersTickets?.length === 0 && (
               <p className="text-muted-foreground">No tickets purchased.</p>
             )}
           </div>
