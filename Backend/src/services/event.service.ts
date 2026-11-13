@@ -1,11 +1,18 @@
 import { config } from "../utils/config";
 import { AppError } from "../utils/errors";
 import db_events from "../database/helpers/events";
-import { EventModel } from "../database/models";
+import db_tickets from "../database/helpers/tickets";
+import type {
+  EventModel,
+  EventDto,
+  OrganizerModel,
+  LocationModel,
+} from "../database/models";
 import { profileUpdateBody } from "../controllers/types";
 
 export async function getEventById(eventId: string) {
   const event: EventModel | null = await db_events.getEventById(eventId);
+  // TODO:: fetch related information such as address, organizer name and available tickets
   if (!event) {
     throw new AppError("Event was not found", 404);
   }
@@ -38,10 +45,58 @@ export async function createOrganizer(
   return org;
 }
 
-export async function getAllEvents() {
-  const events: EventModel[] | null = await db_events.getAllEvents(); 
-  if (!events) {
+export async function getAllEvents(): Promise<EventDto[]> {
+  const events: EventModel[] = await db_events.getAllAvailableEvents();
+  if (!events.length) {
     throw new AppError("No events found", 404);
   }
-  return events;
+  // TODO:: fetch related information such as address, organizer name and available tickets
+  // for each event, parse organizername based on fkOrganizerId and fetch purchased tickets based on eventId from db_tickets
+  // Due to the split to different databases and our "interesting" architecture choices, fetch all relevant data first and
+  // then mangle it
+  // then form "EventDto" object list to be returned for frontend
+  const organizerIds = [
+    ...new Set(events.map((e: EventModel) => e.fkOrganizerId)),
+  ];
+  const locationIds = [
+    ...new Set(events.map((e: EventModel) => e.fkLocationId)),
+  ];
+  const eventIds = events.map((e: EventModel) => e.eventId);
+
+  const [organizers, locations, ticketCounts] = await Promise.all([
+    db_events.getOrganizersByIds(organizerIds),
+    db_events.getLocationsByIds(locationIds),
+    db_tickets.getTicketCountsForEvents(eventIds),
+  ]);
+
+  const organizerMap = new Map(organizers.map((o) => [o.organizerId, o]));
+  const locationMap = new Map(locations.map((l) => [l.locationId, l]));
+  const ticketMap = new Map(ticketCounts.map((t) => [t.eventId, t]));
+
+  return events.map((event) => {
+    const organizer = organizerMap.get(event.fkOrganizerId);
+    const location = locationMap.get(event.fkLocationId);
+    const counts = ticketMap.get(event.eventId);
+    const vipSold = counts?.vipSold ?? 0;
+    const normalSold = counts?.normalSold ?? 0;
+
+    return {
+      eventId: event.eventId,
+      eventName: event.eventName,
+      description: event.description,
+      eventDate: event.eventDate,
+      publishDate: event.publishDate,
+      maxVipTickets: event.maxVipTickets,
+      maxNormalTickets: event.maxNormalTickets,
+      availableVipTickets: event.maxVipTickets - vipSold,
+      availableNormalTickets: event.maxNormalTickets - normalSold,
+      vipPrice: event.vipPrice,
+      normalPrice: event.normalPrice,
+      address: location
+        ? `${location.street}, ${location.postalcode} ${location.city}, ${location.country}`
+        : "",
+      organizerId: organizer?.organizerId ?? "",
+      organizerName: organizer?.organizationName ?? "",
+    };
+  });
 }
