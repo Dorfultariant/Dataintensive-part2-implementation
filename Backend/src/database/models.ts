@@ -1,6 +1,6 @@
 // NOTE: Should match the table formats in PostGreSQL
 // NOTE: Use "snake_case" for column names in postgreSQL tables
-// NOTE: Use "camelCase" for column names in Typescript models 
+// NOTE: Use "camelCase" for column names in Typescript models
 //
 // Postgresql uses "UUID" for the primary key to have statistically unique enough ids across DBs
 
@@ -11,13 +11,13 @@ export enum RoleEnum {
   ATTENDEE = "ATTENDEE",
   ORGANIZER = "ORGANIZER",
   ADMIN = "ADMIN",
-};
+}
 
 export enum PaymentEnum {
   PENDING = "PENDING",
   COMPLETED = "COMPLETED",
   FAILED = "FAILED",
-};
+}
 
 // User database
 export type UserModel = {
@@ -42,8 +42,8 @@ export type PaymentModel = {
   amount: number;
   paymentStatus: PaymentEnum;
   creationTime: Date;
-  paymentTime: Date;
-  cancelsAt: Date;
+  paymentTime: Date | null;
+  cancelsAt: Date | null;
   fkUserId: string;
 };
 
@@ -70,6 +70,7 @@ export type OrganizerModel = {
   companyContactName: string;
   description: string;
   joined: Date;
+  fkUserId: string;
   fkRegionId: string;
 };
 
@@ -87,30 +88,55 @@ export type EventModel = {
   fkOrganizerId: string;
 };
 
-// Tickets database
-export enum TicketType {
-  NORMAL = 'NORMAL',
-  VIP = 'VIP'
+export type TicketCountsDto = {
+  eventId: string;
+  vipSold: number;
+  normalSold: number;
 };
 
-export enum TicketStatus {
-  'RESERVED',
-  'PAID',
-  'CANCELLED',
-  'EXPIRED'
+// Data transmission object format as the related information needs to be passed
+// (address, number of available tickets and actual organizer name rather than just IDs)
+export type EventDto = {
+  eventId: string;
+  eventName: string;
+  description: string;
+  eventDate: Date;
+  publishDate: Date;
+  maxVipTickets: number;
+  availableVipTickets: number;
+  maxNormalTickets: number;
+  availableNormalTickets: number;
+  vipPrice: number;
+  normalPrice: number;
+  address: string;
+  organizerId: string;
+  organizerName: string;
 };
+
+// Tickets database
+export enum TicketType {
+  NORMAL = "NORMAL",
+  VIP = "VIP",
+}
+
+export enum TicketStatus {
+  RESERVED = "RESERVED",
+  PAID = "PAID",
+  CACELLED = "CANCELLED",
+  EXPIRED = "EXPIRED",
+}
 
 export type TicketModel = {
   ticketId: string;
   ticketType: TicketType;
   ticketStatus: TicketStatus;
   reserveTime: Date;
-  purchaseTime: Date;
-  expiresAt: Date;
-  cancelsAt: Date;
-  // Yes these are not really foreign keys, but they are used as such (link tables) 
+  purchaseTime: Date | null;
+  expiresAt: Date | null;
+  cancelsAt: Date | null;
+  // Yes these are not really foreign keys, but they are used as such (link tables)
   // on app service logic level instead of in the Postgresql internals
   fkUserId: string;
+  fkEventId: string;
   fkPaymentId: string;
 };
-

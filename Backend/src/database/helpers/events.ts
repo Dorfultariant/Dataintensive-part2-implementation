@@ -232,6 +232,45 @@ async function createOrganizer(
   return mapOrganizer(res.rows[0]);
 }
 
+// Returns all organizers defined in the id list
+async function getOrganizersByIds(
+  organizerIds: string[],
+): Promise<OrganizerModel[]> {
+  if (organizerIds.length === 0) {
+    return [];
+  }
+  const res = await eventsDb.query(
+    `
+    SELECT *
+    FROM app.organizer
+    WHERE organizer_id = ANY($1::uuid[])
+    `,
+    [organizerIds],
+  );
+
+  return res.rows.map(mapOrganizer);
+}
+
+// Returns all locations defined in the id list
+async function getLocationsByIds(
+  locationIds: string[],
+): Promise<LocationModel[]> {
+  if (locationIds.length === 0) {
+    return [];
+  }
+
+  const res = await eventsDb.query(
+    `
+    SELECT *
+    FROM app.location
+    WHERE location_id = ANY($1::uuid[])
+    `,
+    [locationIds],
+  );
+
+  return res.rows.map(mapLocation);
+}
+
 async function getEventById(eventId: string): Promise<EventModel | null> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event WHERE event_id = $1`,
@@ -241,10 +280,9 @@ async function getEventById(eventId: string): Promise<EventModel | null> {
   return res.rows[0] ? mapEvent(res.rows[0]) : null;
 }
 
-async function getAllEvents(): Promise<EventModel[]> {
+async function getAllAvailableEvents(): Promise<EventModel[]> {
   const res = await eventsDb.query(`
     SELECT * FROM app.event ORDER BY event_timestamp`);
-
   return res.rows.map(mapEvent);
 }
 
@@ -359,9 +397,11 @@ export default {
   getOrganizerById,
   getOrganizerByUserId,
   getOrganizersByRegion,
+  getOrganizersByIds,
+  getLocationsByIds,
   createOrganizer,
   getEventById,
-  getAllEvents,
+  getAllAvailableEvents,
   getEventsByOrganizer,
   getEventsByLocation,
   createEvent,
