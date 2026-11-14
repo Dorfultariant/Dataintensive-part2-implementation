@@ -18,6 +18,12 @@ Verify that databases are initialized correctly and accessible through backend A
 
 ----------------------------------------------------------------------------
 ## Routes done on feature/api-endpoints -branch:
+
+1. modify user/all-user-payments response to DTO defined in Discord by Tunkki
+2. build ticket availability checker service for the ticket reservation controller
+3. implement required event.routes: atleast create, modify, delete 
+
+
 ### user.routes.ts:
 - /login, /profile, /update-profile, /all-user-payments, /make-payment
 
@@ -72,7 +78,7 @@ Exclusion:
     - Purchase process:
         1. Select event
         2. Select ticket qty and type
-        3. Send order
+        3. Send ticket reservation
         4. Wait for response with cost and status
         5. Accept order "Purchase"
         6. Wait for response (success / fail)
