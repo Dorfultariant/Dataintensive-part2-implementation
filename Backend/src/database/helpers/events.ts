@@ -54,12 +54,36 @@ function mapEvent(row: Record<string, unknown>): EventModel {
   };
 }
 
+function mapEventAndLocation(row: Record<string, unknown>): EventAndLocation {
+  return {
+    eventName: String(row.event_name),
+    eventDate: row.event_timestamp as Date,
+    address: {
+      country: String(row.country),
+      city: String(row.city),
+      street: String(row.street),
+      postalCode: String(row.postalcode),
+    }
+  }
+}
+
 export type EventDetails = {
   event: EventModel;
   organizer: OrganizerModel;
   location: LocationModel;
   region: RegionModel;
 };
+
+export type EventAndLocation = {
+  eventName: string;
+  eventDate: Date;
+  address: {
+    country: string;
+    city: string;
+    street: string;
+    postalCode: string;
+  }
+}
 
 async function getRegionById(regionId: string): Promise<RegionModel | null> {
   const res = await eventsDb.query(
@@ -252,7 +276,7 @@ async function getEventsByOrganizer(
   organizerId: string,
 ): Promise<EventModel[]> {
   const res = await eventsDb.query(
-    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_date`,
+    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_timestamp`,
     [organizerId],
   );
 
@@ -263,7 +287,7 @@ async function getEventsByLocation(locationId: string): Promise<EventModel[]> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event
         WHERE fk_location_id = $1
-       ORDER BY event_date`,
+       ORDER BY event_timestamp`,
     [locationId],
   );
 
@@ -286,7 +310,7 @@ async function createEvent(
     `INSERT INTO app.event
       (event_name,
        description,
-       event_date,
+       event_timestamp,
        publish_date,
        max_vip_tickets,
        max_normal_tickets,
@@ -316,6 +340,28 @@ async function createEvent(
   }
 
   return mapEvent(res.rows[0]);
+}
+
+async function getEventAndLocation(eventId: string): Promise<EventAndLocation | null> {
+  const res = await eventsDb.query(
+    `SELECT 
+      e.event_name, 
+      e.event_timestamp, 
+      l.country, 
+      l.city, 
+      l.street, 
+      l.postalcode
+    FROM app.event e
+    JOIN app.location l ON l.location_id = e.fk_location_id
+    WHERE e.event_id = $1`,
+    [eventId]
+  );
+  
+  if (!res.rows[0]) {
+    throw new Error("Database returned no rows");
+  }
+
+  return mapEventAndLocation(res.rows[0]);
 }
 
 async function getEventDetails(eventId: string): Promise<EventDetails | null> {
@@ -366,4 +412,5 @@ export default {
   getEventsByLocation,
   createEvent,
   getEventDetails,
+  getEventAndLocation
 };

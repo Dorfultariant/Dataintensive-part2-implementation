@@ -52,3 +52,17 @@ export async function updateTicketStatus(
     return updatedTicket;
 
 }
+
+export async function getTicketCountsAndEventIdByPaymentId(paymentId: string): Promise<{ EventId: string, normalCount: number, vipCount: number }> {
+    const tickets: TicketModel[] | null = await db_tickets.getTicketsByPaymentId(paymentId);
+    if (!tickets) {
+        throw new AppError("Something went wrong!", 500);
+    }
+    if (tickets.length < 1) {
+        throw new AppError("No tickets were found!", 404)
+    }
+    const normalCount: number = tickets.filter(t => t.ticketType === TicketType.NORMAL).length
+    const vipCount: number = tickets.length - normalCount
+
+    return { EventId: tickets[0].fkEventId, normalCount: normalCount, vipCount: vipCount }
+}

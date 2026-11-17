@@ -74,14 +74,33 @@ export type completePaymentResponse = {
 }
 
 export type payment = {
-  id: string,
-  amount: number,
-  creation_time: Date,
-  payment_time: Date,
+  amount: number;
+  status: PaymentEnum;
+  paymentTime: Date
+}
+
+export type tickets = {
+  normalCount: number;
+  vipCount: number;
+  eventName: string;
+  eventDate: Date;
+  eventAddress: eventAddress;
+}
+
+export type eventAddress = { 
+  country: string; 
+  city: string; 
+  street: string; 
+  postalCode: string; 
+}
+
+export type paymentDto = {
+  payment: payment
+  tickets: tickets
 }
 
 export type paymentsResponse = {
-  payments: payment[]
+  payments: paymentDto[]
 }
 
 export function mapReserveTicketResponse(pendingPayment: PaymentModel): reserveTicketsResponse {
@@ -109,13 +128,12 @@ export function mapPaymentResponse(payment: PaymentModel): completePaymentRespon
 }
 
 export function mapPaymentList(payments: PaymentModel[]): paymentsResponse {
-  const paymentList: payment[] =  payments.map(({ paymentId, amount, creationTime, paymentTime }) => ({ 
-      id: paymentId,
+  const paymentList: payment[] =  payments.map(({ amount, paymentStatus, paymentTime }) => ({ 
       amount: amount,
-      creation_time: creationTime,
-      payment_time: paymentTime
+      status: paymentStatus,
+      paymentTime: paymentTime
     }));
-  return {payments: paymentList};
+  return {payments:  []};
 }
 
 export function mapProfileDataResponse(user: UserModel): profileDataResponse {

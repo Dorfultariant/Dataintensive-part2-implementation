@@ -1,6 +1,6 @@
 import { config } from "../utils/config";
 import { AppError } from "../utils/errors";
-import db_events from "../database/helpers/events";
+import db_events, { EventAndLocation } from "../database/helpers/events";
 import { EventModel } from "../database/models";
 import { profileUpdateBody } from "../controllers/types";
 
@@ -44,4 +44,12 @@ export async function getAllEvents() {
     throw new AppError("No events found", 404);
   }
   return events;
+}
+
+export async function getEventAndLocationById(eventId: string): Promise<EventAndLocation> {
+  const event: EventAndLocation | null = await db_events.getEventAndLocation(eventId);
+  if (!event) {
+    throw new AppError("Event was not found", 404);
+  }
+  return event;
 }

@@ -112,5 +112,6 @@ export type TicketModel = {
   // on app service logic level instead of in the Postgresql internals
   fkUserId: string;
   fkPaymentId: string;
+  fkEventId: string
 };
 

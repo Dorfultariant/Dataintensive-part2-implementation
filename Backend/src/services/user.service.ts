@@ -2,6 +2,8 @@ import { config } from "../utils/config";
 import { AppError } from "../utils/errors";
 
 import db_user from "../database/helpers/users";
+import db_ticket from "../database/helpers/tickets";
+import db_event from "../database/helpers/events";
 import { UpdateUserForm, reserveTicketsBody } from "../controllers/types";
 import {
   UserModel,
@@ -108,6 +110,7 @@ export async function updatePaymentStatus(
 
 export async function getCompletePaymentsByUserId(userId: string): Promise<PaymentModel[]> {
   const paymentList: PaymentModel[] | null = await db_user.getCompletePaymentsByUser(userId);
+   
   if (!paymentList) {
     throw new AppError("Payments could not be get", 500);
   };

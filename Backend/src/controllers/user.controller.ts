@@ -10,7 +10,7 @@ import {
   mapProfileDataResponse,
   mapPaymentList,
   mapPaymentResponse,
-  mapReserveTicketResponse
+  mapReserveTicketResponse,
 } from "./types";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 import { AppError } from "../utils/errors";
@@ -207,8 +207,29 @@ export async function getCompleteUserPayments(
     };
     const { userId, email } = req.authUser;
     const paymentList: PaymentModel[] = await UserService.getCompletePaymentsByUserId(userId);
+    const payments = await Promise.all(
+      paymentList.map(async p => {
+        const ticketCounts = await TicketService.getTicketCountsAndEventIdByPaymentId(p.paymentId);
+        const event = await EventService.getEventAndLocationById(ticketCounts.EventId);
 
-    return res.status(200).json(mapPaymentList(paymentList));
+        return {
+          payment: {
+            amount: p.amount,
+            status: p.paymentStatus,
+            paymentTime: p.paymentTime,
+          },
+          tickets: {
+            normalCount: ticketCounts.normalCount,
+            vipCount: ticketCounts.vipCount,
+            eventName: event.eventName,
+            eventAddress: event.address,
+            eventDate: event.eventDate,
+          },
+        };
+      })
+    );
+
+    return res.status(200).json({ payments: payments });
 
   } catch (e) {
     next(e);

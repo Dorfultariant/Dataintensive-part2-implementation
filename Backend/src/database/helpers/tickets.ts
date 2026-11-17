@@ -1,3 +1,4 @@
+import { promiseHooks } from "node:v8";
 import { ticketsDb } from "../db";
 import {
   TicketType,
@@ -16,8 +17,9 @@ function mapTicket(
     purchaseTime: row.purchase_time as Date,
     expiresAt: row.expires_at as Date,
     cancelsAt: row.cancels_at as Date,
-    fkUserId: String(row.fk_user_id),
-    fkPaymentId: String(row.fk_payment_id),
+    fkUserId: String(row.user_id),
+    fkPaymentId: String(row.payment_id),
+    fkEventId: String(row.event_id)
   };
 }
 
@@ -28,7 +30,6 @@ export default {
     const res = await ticketsDb.query(`
       SELECT * FROM app.ticket WHERE ticket_id = $1
       `, [ticketId],)
-
     return res.rows[0] ? mapTicket(res.rows[0]) : null;
   },
   
@@ -62,7 +63,7 @@ export default {
     return res.rows[0] ? mapTicket(res.rows[0]) : null;
   },
 
-    async getTicketsByPaymentId(paymentId: string): Promise<TicketModel[] | null> {
+  async getTicketsByPaymentId(paymentId: string): Promise<TicketModel[] | null> {
     const res = await ticketsDb.query(`
       SELECT * FROM app.ticket WHERE payment_id = $1
       `, [paymentId],)
