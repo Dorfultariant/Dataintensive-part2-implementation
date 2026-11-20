@@ -13,8 +13,36 @@ import type {
   completePaymentResponse,
   reserveTicketsBody,
   reserveTicketsResponse,
+  TicketModel,
   // reserveTicketsResponse,
 } from "@/types/models";
+import { fetchAllTickets } from "@/api/ticketApi";
+
+export function useTickets() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchTickets = async (): Promise<TicketModel[] | null> => {
+    try {
+      setLoading(true);
+      setError(null);
+      return await fetchAllTickets();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Tickets could not be fetched";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return {
+    fetchTickets,
+    loading,
+    error,
+  };
+}
 
 export function usePurchaseTickets() {
   const [loading, setLoading] = useState(false);

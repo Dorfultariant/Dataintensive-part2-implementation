@@ -2,7 +2,6 @@ import { EventCard } from "@/components/Card";
 import { useEffect } from "react";
 import type { EventDto, UserModel, TicketModel } from "@/types/models";
 import { useEvents } from "@/hooks/useEvent";
-import { userRole, ticketStatus, ticketType } from "@/types/models";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { RightSidebarTabs } from "@/components/right-sidebar-tabbed";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -13,7 +12,7 @@ import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 
 export default function MainPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
-  const { events, loading, error } = useEvents();
+  const { events, loading, error, reload } = useEvents();
   const { isAuthenticated, logout } = useAuth();
 
   // Fetch the user info from backend
@@ -36,10 +35,8 @@ export default function MainPage() {
     }
   }, [isAuthenticated]);
 
+  // TODO: update tickets from backend
   const [tickets] = useState<TicketModel[] | null>(null);
-  const handlePurchase = (eventId: string) => {
-    console.log("Purchase:", eventId);
-  };
 
   return (
     <>
@@ -90,7 +87,7 @@ export default function MainPage() {
                   key={event.eventId}
                   onClick={() => setSelectedEvent(event)}
                 >
-                  <EventCard event={event} onPurchase={handlePurchase} />
+                  <EventCard event={event} />
                 </div>
               ))}
           </main>
@@ -100,6 +97,7 @@ export default function MainPage() {
           selectedEvent={selectedEvent}
           tickets={tickets}
           user={user}
+          onPurchaseSuccess={reload}
         />
       </div>
       <footer className="border-t bg-card p-4 text-center text-muted-foreground">
