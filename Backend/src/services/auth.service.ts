@@ -11,9 +11,10 @@ export async function loginPassword(
 ): Promise<any> {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await db_user.getUserByEmail(normalizedEmail);
+  console.log("User found: ", user);
 
   // If the user does not exist, lets just create it
-  if (!user) {
+  if (user == null) {
     const passwordHash = await argon2.hash(password);
     const region = await db_events.getRegionByCode(config.regionCode); //get region ID
     if (!region) {

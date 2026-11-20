@@ -17,7 +17,7 @@ export async function updateUserProfile(
   userData: UpdateUserForm,
 ): Promise<UserModel> {
   const user: UserModel | null = await db_user.getUserById(userId);
-  if (!user) {
+  if (user == null) {
     throw new AppError("User was not found", 404);
   }
 
@@ -26,8 +26,9 @@ export async function updateUserProfile(
     userData.fullName,
     userData.phoneNumber,
     userData.birthday,
-    RoleEnum.ORGANIZER,
+    role as RoleEnum,
   );
+  console.log("Update user: ", updatedUser);
 
   return updatedUser;
 }
@@ -85,18 +86,22 @@ export async function getPaymentById(paymentId: string): Promise<PaymentModel> {
 export async function updatePaymentStatus(
   paymentId: string,
   status: PaymentEnum,
-  requestTime: number
+  requestTime: number,
 ): Promise<PaymentModel> {
   const payment: PaymentModel | null = await db_user.getPaymentById(paymentId);
   if (!payment) {
     throw new AppError("Payment was not found", 404);
-  };
+  }
   let updatedPayment: PaymentModel | null = await db_user.updatePaymentStatus(
     paymentId,
     status,
   );
-  if (status === PaymentEnum.COMPLETED){ // set payment time and remove cancels_at date
-    updatedPayment = await db_user.updatePaymentPayTime(paymentId, new Date(requestTime));
+  if (status === PaymentEnum.COMPLETED) {
+    // set payment time and remove cancels_at date
+    updatedPayment = await db_user.updatePaymentPayTime(
+      paymentId,
+      new Date(requestTime),
+    );
     updatedPayment = await db_user.updatePaymentCancelsAt(paymentId, null);
   }
   if (!updatedPayment) {
@@ -105,11 +110,13 @@ export async function updatePaymentStatus(
   return updatedPayment;
 }
 
-
-export async function getCompletePaymentsByUserId(userId: string): Promise<PaymentModel[]> {
-  const paymentList: PaymentModel[] | null = await db_user.getCompletePaymentsByUser(userId);
+export async function getCompletePaymentsByUserId(
+  userId: string,
+): Promise<PaymentModel[]> {
+  const paymentList: PaymentModel[] | null =
+    await db_user.getCompletePaymentsByUser(userId);
   if (!paymentList) {
     throw new AppError("Payments could not be get", 500);
-  };
-  return paymentList
+  }
+  return paymentList;
 }
