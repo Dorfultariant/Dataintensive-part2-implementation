@@ -26,7 +26,7 @@ export default function RegisterFormPage() {
     description: "",
   });
 
-  const { updateProfile, loading, error } = useUpdateProfile();
+  const { updateProfile } = useUpdateProfile();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -110,6 +110,7 @@ export default function RegisterFormPage() {
                   <div className="space-y-2">
                     <Label htmlFor="birthday">Birthday</Label>
 
+                    {/* Not ideal usability but atleast there is no need to verify separately the date format */}
                     <Input
                       id="birthday"
                       type="date"

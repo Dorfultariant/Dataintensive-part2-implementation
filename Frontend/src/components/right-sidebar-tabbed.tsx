@@ -10,17 +10,24 @@ import type {
   reserveTicketsResponse,
   UserModel,
 } from "@/types/models";
-import { usePurchaseTickets } from "@/hooks/useUser";
+import { usePurchaseTickets, useTickets } from "@/hooks/useUser";
 
 type Props = {
   selectedEvent: EventDto | null;
   usersTickets: TicketModel[] | null;
   user: UserModel | null;
+  onPurchaseSuccess: () => void;
 };
 
-export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
+export function RightSidebarTabs({
+  selectedEvent,
+  usersTickets,
+  user,
+  onPurchaseSuccess,
+}: Props) {
   const [tickets, setTickets] = useState({ vipCount: 0, normalCount: 1 });
   const { reserveOrder, payOrder, error } = usePurchaseTickets();
+  const { fetchTickets } = useTickets();
   const [purchaseState, setPurchaseState] = useState<
     | "idle"
     | "reserving"
@@ -28,6 +35,7 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
     | "processing-payment"
     | "completed"
     | "error"
+    | "cancelled"
   >("idle");
 
   const [reservation, setReservation] = useState<reserveTicketsResponse | null>(
@@ -63,16 +71,22 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
     if (!reservation) {
       return;
     }
-    try {
-      setPurchaseState("processing-payment");
-      await payOrder({
-        paymentId: reservation.payment.id,
-        authorizePayment,
-      });
-      setPurchaseState("completed");
-    } catch (err) {
-      console.error(err);
-      setPurchaseState("error");
+    if (authorizePayment) {
+      try {
+        setPurchaseState("processing-payment");
+        await payOrder({
+          paymentId: reservation.payment.id,
+          authorizePayment,
+        });
+        setPurchaseState("completed");
+        onPurchaseSuccess();
+      } catch (err) {
+        console.error(err);
+        setPurchaseState("error");
+      }
+    } else {
+      // Could also send a "CANCEL" request, but the automatic cancel after x minutes should suffice for now
+      setPurchaseState("cancelled");
     }
   }
 
@@ -81,7 +95,9 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
       <Tabs defaultValue="event" className="flex h-full flex-col">
         <TabsList className="mx-4 mt-4 grid grid-cols-3">
           <TabsTrigger value="event">Event</TabsTrigger>
-          <TabsTrigger value="tickets">Tickets</TabsTrigger>
+          <TabsTrigger value="tickets" onClick={fetchTickets}>
+            Tickets
+          </TabsTrigger>
           <TabsTrigger value="profile">Profile</TabsTrigger>
         </TabsList>
 
@@ -128,7 +144,9 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
                 <div>
                   <label className="mb-1 block text-sm">Normal Tickets</label>
                   <input
-                    disabled={purchaseState !== "idle"}
+                    disabled={
+                      purchaseState !== "idle" && purchaseState !== "cancelled"
+                    }
                     type="number"
                     min={0}
                     max={selectedEvent.availableNormalTickets}
@@ -144,9 +162,10 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm">VIP Tickets</label>
-
                   <input
-                    disabled={purchaseState !== "idle"}
+                    disabled={
+                      purchaseState !== "idle" && purchaseState !== "cancelled"
+                    }
                     type="number"
                     min={0}
                     max={selectedEvent.availableVipTickets}
@@ -213,6 +232,11 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
               {purchaseState === "error" && (
                 <div className="rounded border border-red-600 p-3">
                   {error ?? "Reservation expired or payment failed"}
+                </div>
+              )}
+              {purchaseState === "cancelled" && (
+                <div className="rounded border border-orange-600 p-3">
+                  Purchase cancelled.
                 </div>
               )}
             </div>
