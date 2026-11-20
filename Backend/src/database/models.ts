@@ -122,7 +122,7 @@ export enum TicketType {
 export enum TicketStatus {
   RESERVED = "RESERVED",
   PAID = "PAID",
-  CACELLED = "CANCELLED",
+  CANCELLED = "CANCELLED",
   EXPIRED = "EXPIRED",
 }
 

@@ -10,7 +10,7 @@ import {
   mapProfileDataResponse,
   mapPaymentList,
   mapPaymentResponse,
-  mapReserveTicketResponse
+  mapReserveTicketResponse,
 } from "./types";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 import { AppError } from "../utils/errors";
@@ -25,6 +25,7 @@ import {
   TicketStatus,
   PaymentEnum,
   TicketModel,
+  RoleEnum,
 } from "../database/models";
 
 /* 
@@ -53,22 +54,26 @@ export async function updateUserProfile(
       throw new AppError("Invalid profile data", 400);
     }
 
+    let dbUser: UserModel | null = null;
     if (organizer) {
-      const dbUser: UserModel = await UserService.updateUserProfile(
+      dbUser = await UserService.updateUserProfile(
         userid,
-        "ORGANIZER",
+        RoleEnum.ORGANIZER,
         user,
       );
-      const dbOrganizer: UserModel = await EventService.createOrganizer(
+      await EventService.createOrganizer(userid, {
+        user,
+        organizer,
+      });
+    } else {
+      dbUser = await UserService.updateUserProfile(
         userid,
-        {
-          user,
-          organizer,
-        },
+        RoleEnum.ATTENDEE,
+        user,
       );
     }
 
-    const resp: profileDataResponse = mapProfileDataResponse(user);
+    const resp: profileDataResponse = mapProfileDataResponse(dbUser);
 
     return res.status(200).json(resp);
   } catch (e: unknown) {
@@ -130,6 +135,7 @@ export async function reserveEventTickets(
       pendingPayment,
       cancelAt,
     );
+    console.log(body, event, mapReserveTicketResponse(pendingPayment));
 
     return res.status(200).json(mapReserveTicketResponse(pendingPayment));
   } catch (e: unknown) {
@@ -138,19 +144,25 @@ export async function reserveEventTickets(
 }
 
 async function updatePaymentStatus( // function for updating tickets' status and related payment's status
-  paymentId: string, 
-  tickets: TicketModel[], 
+  paymentId: string,
+  tickets: TicketModel[],
   ticketStatus: TicketStatus,
   paymentStatus: PaymentEnum,
-  requestTime: number
+  requestTime: number,
 ): Promise<PaymentModel> {
-  for (const ticket of tickets) { // update tickets' status
-    await TicketService.updateTicketStatus(ticket.ticketId, ticketStatus, requestTime);
+  for (const ticket of tickets) {
+    // update tickets' status
+    await TicketService.updateTicketStatus(
+      ticket.ticketId,
+      ticketStatus,
+      requestTime,
+    );
   }
-  const payment: PaymentModel = await UserService.updatePaymentStatus( //update payment status
+  const payment: PaymentModel = await UserService.updatePaymentStatus(
+    //update payment status
     paymentId,
     paymentStatus,
-    requestTime
+    requestTime,
   );
   return payment;
 }
@@ -170,24 +182,48 @@ export async function completePayment(
     }
     const requestTime: number = Date.now(); // use this to check if the payment has expired
     const { userId, email } = req.authUser;
-    let payment: PaymentModel = await UserService.getPaymentById(body.paymentId); //throws error if not found
-    if (payment.paymentStatus === PaymentEnum.COMPLETED) { // check if the payment is already complete
-      throw new AppError("Payment is already complete!", 400)
+    let payment: PaymentModel = await UserService.getPaymentById(
+      body.paymentId,
+    ); //throws error if not found
+    if (payment.paymentStatus === PaymentEnum.COMPLETED) {
+      // check if the payment is already complete
+      throw new AppError("Payment is already complete!", 400);
     }
-    const tickets: TicketModel[] = await TicketService.getTicketsByPaymentId(body.paymentId);
+    const tickets: TicketModel[] = await TicketService.getTicketsByPaymentId(
+      body.paymentId,
+    );
 
-    if (payment.cancelsAt.getTime() < requestTime) { // check that the payment is still valid to be completed
-      await updatePaymentStatus(body.paymentId, tickets, TicketStatus.CANCELLED, PaymentEnum.FAILED, requestTime); // update payment status to failed
+    if (payment?.cancelsAt.getTime() < requestTime) {
+      // check that the payment is still valid to be completed
+      await updatePaymentStatus(
+        body.paymentId,
+        tickets,
+        TicketStatus.CANCELLED,
+        PaymentEnum.FAILED,
+        requestTime,
+      ); // update payment status to failed
       throw new AppError("Payment has expired", 400);
     }
-    
-    if (body.authorizePayment) { // update payment status to completed and tickets to paid
-      payment = await updatePaymentStatus(body.paymentId, tickets, TicketStatus.PAID, PaymentEnum.COMPLETED, requestTime);
-    }
-    else if (!body.authorizePayment) { // update payment status to failed and tickets to cancelled
-      payment = await updatePaymentStatus(body.paymentId, tickets, TicketStatus.CANCELLED, PaymentEnum.FAILED, requestTime);
-    }
-    else {
+
+    if (body.authorizePayment) {
+      // update payment status to completed and tickets to paid
+      payment = await updatePaymentStatus(
+        body.paymentId,
+        tickets,
+        TicketStatus.PAID,
+        PaymentEnum.COMPLETED,
+        requestTime,
+      );
+    } else if (!body.authorizePayment) {
+      // update payment status to failed and tickets to cancelled
+      payment = await updatePaymentStatus(
+        body.paymentId,
+        tickets,
+        TicketStatus.CANCELLED,
+        PaymentEnum.FAILED,
+        requestTime,
+      );
+    } else {
       throw new AppError("Invalid payment data", 400);
     }
     return res.status(200).json(mapPaymentResponse(payment));
@@ -199,17 +235,17 @@ export async function completePayment(
 export async function getCompleteUserPayments(
   req: AuthenticatedRequest,
   res: Response<paymentsResponse>,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     if (!req.authUser) {
       throw new AppError("Unauthorized: client must be authenticated", 401);
-    };
+    }
     const { userId, email } = req.authUser;
-    const paymentList: PaymentModel[] = await UserService.getCompletePaymentsByUserId(userId);
+    const paymentList: PaymentModel[] =
+      await UserService.getCompletePaymentsByUserId(userId);
 
     return res.status(200).json(mapPaymentList(paymentList));
-
   } catch (e) {
     next(e);
   }
