@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { updateProfileApi } from "@/api/userApi";
-import type { UpdateProfileRequest, UserProfileResponse } from "@/types/models";
+import { getUserProfile, updateProfileApi } from "@/api/userApi";
+import type {
+  UpdateProfileRequest,
+  UserModel,
+  UserProfileResponse,
+} from "@/types/models";
 
 export function useUpdateProfile() {
   const [loading, setLoading] = useState(false);
@@ -27,9 +31,26 @@ export function useUpdateProfile() {
       setLoading(false);
     }
   }
+  async function fetchProfile(): Promise<UserModel> {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await getUserProfile();
+      return res;
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Profile fetch failed";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return {
     updateProfile,
+    fetchProfile,
     loading,
     error,
   };

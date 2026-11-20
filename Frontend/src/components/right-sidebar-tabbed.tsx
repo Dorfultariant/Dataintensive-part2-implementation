@@ -10,29 +10,70 @@ import type {
   reserveTicketsResponse,
   UserModel,
 } from "@/types/models";
+import { usePurchaseTickets } from "@/hooks/useUser";
 
-// type TicketInfo = {
-//   id: string;
-//   eventName: string;
-//   eventDate: string;
-// };
-//
 type Props = {
   selectedEvent: EventDto | null;
-  usersTickets: TicketModel[];
-  user: UserModel;
+  usersTickets: TicketModel[] | null;
+  user: UserModel | null;
 };
 
 export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
   const [tickets, setTickets] = useState({ vipCount: 0, normalCount: 1 });
+  const { reserveOrder, payOrder, error } = usePurchaseTickets();
+  const [purchaseState, setPurchaseState] = useState<
+    | "idle"
+    | "reserving"
+    | "awaiting-payment"
+    | "processing-payment"
+    | "completed"
+    | "error"
+  >("idle");
+
+  const [reservation, setReservation] = useState<reserveTicketsResponse | null>(
+    null,
+  );
+
   let totalCost = 0;
   if (selectedEvent) {
     totalCost =
       tickets.normalCount * selectedEvent.normalPrice +
       tickets.vipCount * selectedEvent.vipPrice;
   }
-  async function handlePurchase() {
-    console.log(`Event purchase: `, tickets);
+  async function handleReserve() {
+    if (!selectedEvent) {
+      return;
+    }
+    try {
+      setPurchaseState("reserving");
+      const payload: reserveTicketsBody = {
+        eventId: selectedEvent.eventId,
+        vipCount: tickets.vipCount,
+        normalCount: tickets.normalCount,
+      };
+      const response = await reserveOrder(payload);
+      setReservation(response);
+      setPurchaseState("awaiting-payment");
+    } catch (err) {
+      console.error(err);
+      setPurchaseState("error");
+    }
+  }
+  async function handlePayment(authorizePayment: boolean) {
+    if (!reservation) {
+      return;
+    }
+    try {
+      setPurchaseState("processing-payment");
+      await payOrder({
+        paymentId: reservation.payment.id,
+        authorizePayment,
+      });
+      setPurchaseState("completed");
+    } catch (err) {
+      console.error(err);
+      setPurchaseState("error");
+    }
   }
 
   return (
@@ -87,6 +128,7 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
                 <div>
                   <label className="mb-1 block text-sm">Normal Tickets</label>
                   <input
+                    disabled={purchaseState !== "idle"}
                     type="number"
                     min={0}
                     max={selectedEvent.availableNormalTickets}
@@ -104,6 +146,7 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
                   <label className="mb-1 block text-sm">VIP Tickets</label>
 
                   <input
+                    disabled={purchaseState !== "idle"}
                     type="number"
                     min={0}
                     max={selectedEvent.availableVipTickets}
@@ -123,9 +166,55 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
 
                 <p>{totalCost.toFixed(2)} €</p>
               </div>
-              <Button onClick={handlePurchase} className="w-full">
-                Purchase Ticket
-              </Button>
+              {purchaseState === "idle" && (
+                <Button onClick={handleReserve} className="w-full">
+                  Purchase Ticket
+                </Button>
+              )}
+              {purchaseState === "reserving" && (
+                <div className="rounded border p-3">
+                  <div className="font-semibold">RESERVATION SENT</div>
+                  <div className="text-sm text-muted-foreground">
+                    Waiting for backend response...
+                  </div>
+                </div>
+              )}
+              {purchaseState === "awaiting-payment" && reservation && (
+                <div className="space-y-3 rounded border p-3">
+                  <div className="font-semibold">Reservation Created</div>
+                  <div>Amount: €{reservation.payment.amount}</div>
+                  <div>Status: {reservation.payment.status}</div>
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1"
+                      onClick={() => handlePayment(true)}
+                    >
+                      Accept Payment
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => handlePayment(false)}
+                    >
+                      Reject
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {purchaseState === "processing-payment" && (
+                <div className="rounded border p-3">Processing payment...</div>
+              )}
+              {purchaseState === "completed" && (
+                <div className="rounded border border-green-600 p-3 text-green-600">
+                  Purchase completed successfully.
+                </div>
+              )}
+              {purchaseState === "error" && (
+                <div className="rounded border border-red-600 p-3">
+                  {error ?? "Reservation expired or payment failed"}
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-muted-foreground">
@@ -134,19 +223,16 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
           )}
         </TabsContent>
 
-        <TabsContent
-          value="usersTickets"
-          className="flex-1 overflow-y-auto p-4"
-        >
+        <TabsContent value="tickets" className="flex-1 overflow-y-auto p-4">
           <h2 className="mb-4 text-lg font-semibold">My Tickets</h2>
           <div className="space-y-3 text-left">
             {usersTickets?.map((ticket) => (
               <div key={ticket.ticketId} className="rounded-lg border p-3">
                 <div className="font-medium">
-                  Status: {ticket.ticketStatus.PAID}
+                  Status: {ticket.ticketStatus.toString()}
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Type: {ticket.ticketType.NORMAL}
+                  Type: {ticket.ticketType.toString()}
                 </div>
                 <div className="text-sm text-muted-foreground">
                   Purchased: {ticket.purchaseDate.toLocaleString().toString()}
@@ -167,23 +253,23 @@ export function RightSidebarTabs({ selectedEvent, usersTickets, user }: Props) {
           <div className="space-y-4 text-left">
             <div>
               <p className="font-medium">Name</p>
-              <p>{user.fullName}</p>
+              <p>{user?.fullName}</p>
             </div>
             <div>
               <p className="font-medium">Email</p>
-              <p>{user.email}</p>
+              <p>{user?.email}</p>
             </div>
             <div>
               <p className="font-medium">Phonenumber</p>
-              <p>{user.phoneNumber}</p>
+              <p>{user?.phoneNumber}</p>
             </div>
             <div>
               <p className="font-medium">Birthday</p>
-              <p>{user.birthday.toLocaleDateString().toString()}</p>
+              <p>{user?.birthday?.toLocaleString().toString()}</p>
             </div>
             <div>
               <p className="font-medium">Joined</p>
-              <p>{user.creationDate.toLocaleString().toString()}</p>
+              <p>{user?.creationDate?.toLocaleString().toString()}</p>
             </div>
             <Button variant="outline" className="w-full">
               Edit Profile

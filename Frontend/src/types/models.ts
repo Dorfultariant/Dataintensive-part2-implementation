@@ -32,7 +32,7 @@ export type EventModel = {
   eventId: string;
   eventName: string;
   description: string;
-  eventTimestamp: Date;
+  eventDate: Date;
   publishDate: Date;
   maxVipTickets: number;
   maxNormalTickets: number;
@@ -62,7 +62,7 @@ export type EventDto = {
 export type EventForm = {
   eventName: string;
   description: string;
-  eventTimestamp: string;
+  eventDate: string;
   publishDate: string;
   maxVipTickets: number;
   maxNormalTickets: number;
@@ -153,6 +153,20 @@ export type reserveTicketsResponse = {
   };
 };
 
+export type completePaymentBody = {
+  paymentId: string;
+  authorizePayment: boolean;
+};
+
+export type completePaymentResponse = {
+  payment: {
+    id: string;
+    amount: number;
+    status: typeof ticketStatus;
+    paymentTime: Date;
+  };
+};
+
 // REQUEST SPECIFICS
 export type ProfileRequest = {
   fullName: string;
@@ -180,4 +194,14 @@ export type UserProfileResponse = {
   fullName: string;
   phoneNumber: string;
   birthday: string;
+};
+
+// From backend
+export type profileDataResponse = {
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  birthday: Date;
+  role: typeof userRole;
+  createdAt: Date;
 };

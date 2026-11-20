@@ -28,7 +28,7 @@ function toDatetimeLocal(date?: string): string {
 const emptyForm: EventForm = {
   eventName: "",
   description: "",
-  eventTimestamp: toDatetimeLocal(),
+  eventDate: toDatetimeLocal(),
   publishDate: toDatetimeLocal(),
   maxVipTickets: 0,
   maxNormalTickets: 0,
@@ -38,17 +38,12 @@ const emptyForm: EventForm = {
 };
 
 export default function ManageEventPage() {
-  /*
-   * TODO:
-   */
-  const organizerId = "CURRENT_USER_ORGANIZER_ID";
-
   const {
     events,
     loading: eventsLoading,
     error: eventsError,
     reload,
-  } = useEvents(organizerId);
+  } = useEvents();
 
   const { addEvent, modifyEvent, removeEvent, loading, error } =
     useManageEvents();
@@ -66,8 +61,8 @@ export default function ManageEventPage() {
     setForm({
       eventName: selectedEvent.eventName,
       description: selectedEvent.description,
-      eventTimestamp: toDatetimeLocal(selectedEvent.eventTimestamp),
-      publishDate: toDatetimeLocal(selectedEvent.publishDate),
+      eventDate: toDatetimeLocal(selectedEvent.eventDate.toString()),
+      publishDate: toDatetimeLocal(selectedEvent.publishDate.toString()),
       maxVipTickets: selectedEvent.maxVipTickets,
       maxNormalTickets: selectedEvent.maxNormalTickets,
       vipPrice: selectedEvent.vipPrice,
@@ -163,7 +158,7 @@ export default function ManageEventPage() {
                 >
                   <div className="font-medium">{event.eventName}</div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(event.eventTimestamp).toLocaleString()}
+                    {new Date(event.eventDate).toLocaleString()}
                   </div>
                 </button>
               ))}
@@ -235,11 +230,11 @@ export default function ManageEventPage() {
                     <Input
                       type="datetime-local"
                       disabled={operation === "DELETE"}
-                      value={form.eventTimestamp}
+                      value={form.eventDate}
                       onChange={(e) =>
                         setForm({
                           ...form,
-                          eventTimestamp: e.target.value,
+                          eventDate: e.target.value,
                         })
                       }
                     />

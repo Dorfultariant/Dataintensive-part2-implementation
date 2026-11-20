@@ -1,4 +1,5 @@
 import { EventCard } from "@/components/Card";
+import { useEffect } from "react";
 import type { EventDto, UserModel, TicketModel } from "@/types/models";
 import { useEvents } from "@/hooks/useEvent";
 import { userRole, ticketStatus, ticketType } from "@/types/models";
@@ -8,36 +9,34 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-
-const user: UserModel = {
-  userId: "U01",
-  email: "korppi@honka.com",
-  fullName: "Korppi Kuningas",
-  birthday: new Date("2000-01-01"),
-  phoneNumber: "01045020",
-  creationDate: new Date("2026-10-10"),
-  role: userRole,
-  homeRegionId: "R01",
-};
-
-const allTickets: TicketModel[] = [
-  {
-    ticketId: "T1",
-    ticketStatus: ticketStatus,
-    ticketType: ticketType,
-    purchaseDate: new Date("2026-10-10"),
-    fkUserId: "U1",
-    fkEventId: "1",
-    fkPaymentId: "P1",
-  },
-];
+import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 
 export default function MainPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
   const { events, loading, error } = useEvents();
   const { isAuthenticated, logout } = useAuth();
 
-  const [tickets] = useState<TicketModel[]>(allTickets);
+  // Fetch the user info from backend
+  const [user, setUser] = useState<UserModel | null>(null);
+  const { fetchProfile } = useUpdateProfile();
+  useEffect(() => {
+    async function loadProfile() {
+      try {
+        const profile = await fetchProfile();
+        setUser(profile);
+      } catch (err) {
+        console.error("Unable to load profile", err);
+        setUser(null);
+      }
+    }
+    if (isAuthenticated) {
+      loadProfile();
+    } else {
+      setUser(null);
+    }
+  }, [isAuthenticated]);
+
+  const [tickets] = useState<TicketModel[] | null>(null);
   const handlePurchase = (eventId: string) => {
     console.log("Purchase:", eventId);
   };
