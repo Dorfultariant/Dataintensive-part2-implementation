@@ -22,28 +22,17 @@ export async function createTickets(
   const expiresAt: Date = new Date(
     event.eventDate.getTime() + 24 * 60 * 60 * 1000,
   ); // tickets expire 24 hours after the event date
-  // TODO: CHECK HOW MANY TICKETS ARE STILL AVAILABLE
-  // CURRENTLY OVERSELLING IS POSSIBLE
-  for (let i = 0; i < body.vipCount; i++) {
-    await db_tickets.createReservedTicket(
-      "VIP" as TicketType,
-      userId,
-      payment.paymentId,
-      event.eventId,
-      expiresAt,
-      cancelAt,
-    );
-  }
-  for (let i = 0; i < body.normalCount; i++) {
-    await db_tickets.createReservedTicket(
-      "NORMAL" as TicketType,
-      userId,
-      payment.paymentId,
-      event.eventId,
-      expiresAt,
-      cancelAt,
-    );
-  }
+  await db_tickets.generateReservedTicketsForPayment(
+    event.eventId,
+    body.normalCount,
+    body.vipCount,
+    event.maxNormalTickets,
+    event.maxVipTickets,
+    userId,
+    payment.paymentId,
+    expiresAt,
+    cancelAt
+  )
 }
 
 export async function getTicketsByPaymentId(
