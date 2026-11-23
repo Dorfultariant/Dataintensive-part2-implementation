@@ -1,5 +1,6 @@
+import { AppError } from "../../utils/errors";
 import { ticketsDb } from "../db";
-import { TicketType, TicketStatus, TicketModel } from "../models";
+import { TicketType, TicketStatus, TicketModel, TicketCountsDto } from "../models";
 
 function mapTicket(row: Record<string, unknown>): TicketModel {
   return {
@@ -148,4 +149,83 @@ export default {
       normalSold: Number(row.normal_sold),
     }));
   },
+
+  async generateReservedTicketsForPayment(
+    eventId: string,
+    normalCount: number,
+    vipCount: number,
+    maxNormalCount: number,
+    maxVipCount: number,
+    userId: string,
+    paymentId: string,
+    expiresAt: Date,
+    cancelsAt: Date
+
+  ) { // check that tickets are available and generate them
+    const client = await ticketsDb.connect(); // use same connection for transaction
+    try {
+      await client.query('BEGIN'); //start transaction
+      const { rows } = await client.query<{ vip: number; normal: number }>( //lock the event rows for update (prevent race condition) and return sold tickets counts for vip and normal
+        `SELECT
+          COUNT(*) FILTER (WHERE ticket_type = 'VIP')::int    AS vip,
+          COUNT(*) FILTER (WHERE ticket_type = 'NORMAL')::int AS normal
+        FROM (
+          SELECT ticket_id, ticket_type
+          FROM app.ticket
+          WHERE event_id = $1
+            AND ticket_status IN ('PAID', 'RESERVED')
+            AND (expires_at IS NULL OR expires_at > NOW())
+            AND (cancels_at IS NULL OR cancels_at > NOW())
+          FOR UPDATE
+        ) AS active_tickets`,
+        [eventId]
+      );
+
+      const { vip: vipSold, normal: normalSold } = rows[0];
+
+      if (normalSold + normalCount > maxNormalCount || vipSold + vipCount > maxVipCount) { // check if tickets available
+        throw new AppError("Not enough tickets available", 409) //conflic: not enough tickets available
+      }
+      for (let i = 0; i < vipCount; i++) { // insert normal tickets
+        await client.query(
+          `
+          INSERT INTO app.ticket (
+            ticket_type,
+            expires_at,
+            cancels_at,
+            user_id,
+            event_id,
+            payment_id
+          )
+          VALUES ($1, $2, $3, $4, $5, $6)
+          RETURNING *
+        `,
+          ["VIP" as TicketType, expiresAt, cancelsAt, userId, eventId, paymentId],
+        );
+      }
+      for (let i = 0; i < normalCount; i++) { // insert vip tickets
+        await client.query(
+          `
+          INSERT INTO app.ticket (
+            ticket_type,
+            expires_at,
+            cancels_at,
+            user_id,
+            event_id,
+            payment_id
+          )
+          VALUES ($1, $2, $3, $4, $5, $6)
+          RETURNING *
+        `,
+          ["NORMAL" as TicketType, expiresAt, cancelsAt, userId, eventId, paymentId],
+        );
+      }
+      await client.query('COMMIT'); //commit changes
+    } catch (e) {
+      await client.query('ROLLBACK'); // discard changes if error happens
+      throw e
+    } finally {
+      client.release(); // release connection to the pool
+    }
+  }
 };

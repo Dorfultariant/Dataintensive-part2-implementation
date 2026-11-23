@@ -135,7 +135,7 @@ export async function reserveEventTickets(
       pendingPayment,
       cancelAt,
     );
-    console.log(body, event, mapReserveTicketResponse(pendingPayment));
+    //console.log(body, event, mapReserveTicketResponse(pendingPayment));
 
     return res.status(200).json(mapReserveTicketResponse(pendingPayment));
   } catch (e: unknown) {
@@ -193,7 +193,7 @@ export async function completePayment(
       body.paymentId,
     );
 
-    if (payment?.cancelsAt.getTime() < requestTime) {
+    if (payment.cancelsAt != null && payment.cancelsAt.getTime() < requestTime) {
       // check that the payment is still valid to be completed
       await updatePaymentStatus(
         body.paymentId,
