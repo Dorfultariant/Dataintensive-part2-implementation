@@ -38,6 +38,7 @@ function mapPayment(row: Record<string, unknown>): PaymentModel {
     paymentTime: row.payment_time as Date,
     cancelsAt: row.cancels_at as Date,
     fkUserId: String(row.fk_user_id),
+    fkEventId: String(row.fk_event_id)
   };
 }
 
@@ -164,15 +165,17 @@ export default {
     amount: number,
     cancelAt: Date,
     userId: string,
+    eventId: string
   ): Promise<PaymentModel> {
     const res = await usersDb.query(
       `INSERT INTO app.payment (
       amount,
       cancels_at,
-      fk_user_id
-    ) VALUES ($1, $2, $3)
+      fk_user_id,
+      fk_event_id
+    ) VALUES ($1, $2, $3, $4)
     RETURNING *`,
-      [amount, cancelAt, userId],
+      [amount, cancelAt, userId, eventId],
     );
 
     return mapPayment(res.rows[0]);

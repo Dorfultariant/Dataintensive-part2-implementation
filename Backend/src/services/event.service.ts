@@ -10,13 +10,21 @@ import type {
 } from "../database/models";
 import { profileUpdateBody } from "../controllers/types";
 
-export async function getEventById(eventId: string) {
+export async function getEventById(eventId: string): Promise<EventModel> {
   const event: EventModel | null = await db_events.getEventById(eventId);
   // TODO:: fetch related information such as address, organizer name and available tickets
   if (!event) {
     throw new AppError("Event was not found", 404);
   }
   return event;
+}
+
+export async function getEventsByIds(eventIds: string[]): Promise<EventModel[]> {
+  const events: EventModel[] = await db_events.getEventsByIds(eventIds);
+  if (events.length === 0) {
+    throw new AppError("No events were found!", 404)
+  }
+  return events;
 }
 
 export async function createOrganizer(

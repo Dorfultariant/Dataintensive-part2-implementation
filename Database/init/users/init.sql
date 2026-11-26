@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS app.payment (
     creation_time TIMESTAMP DEFAULT NOW(),
     payment_time TIMESTAMP DEFAULT NULL,
     cancels_at TIMESTAMP DEFAULT NULL,
-    fk_user_id UUID REFERENCES app.user(user_id) ON DELETE SET NULL
+    fk_user_id UUID REFERENCES app.user(user_id) ON DELETE SET NULL,
+    fk_event_id UUID NOT NULL
 );
 

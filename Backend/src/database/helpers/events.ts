@@ -34,6 +34,7 @@ function mapOrganizer(row: Record<string, unknown>): OrganizerModel {
     companyContactName: String(row.company_contact_name),
     description: String(row.description),
     joined: row.joined as Date,
+    fkUserId: String(row.user_id),
     fkRegionId: String(row.fk_region_id),
   };
 }
@@ -286,11 +287,20 @@ async function getAllAvailableEvents(): Promise<EventModel[]> {
   return res.rows.map(mapEvent);
 }
 
+async function getEventsByIds(eventIds: string[]) {
+  const res = await eventsDb.query(`
+      SELECT * FROM app.event
+      WHERE event_id = ANY($1::uuid[])
+    `, [eventIds]
+  );
+  return res.rows.map(mapEvent);
+}
+
 async function getEventsByOrganizer(
   organizerId: string,
 ): Promise<EventModel[]> {
   const res = await eventsDb.query(
-    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_date`,
+    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_timestamp`,
     [organizerId],
   );
 
@@ -301,7 +311,7 @@ async function getEventsByLocation(locationId: string): Promise<EventModel[]> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event
         WHERE fk_location_id = $1
-       ORDER BY event_date`,
+       ORDER BY event_timestamp`,
     [locationId],
   );
 
@@ -324,7 +334,7 @@ async function createEvent(
     `INSERT INTO app.event
       (event_name,
        description,
-       event_date,
+       event_timestamp,
        publish_date,
        max_vip_tickets,
        max_normal_tickets,
@@ -401,6 +411,7 @@ export default {
   getLocationsByIds,
   createOrganizer,
   getEventById,
+  getEventsByIds,
   getAllAvailableEvents,
   getEventsByOrganizer,
   getEventsByLocation,
