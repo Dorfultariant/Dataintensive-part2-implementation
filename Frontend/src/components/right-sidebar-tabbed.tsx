@@ -116,7 +116,21 @@ export function RightSidebarTabs({
               </div>
               <div>
                 <p className="font-medium">Location</p>
-                <p>{selectedEvent.address}</p>
+                <div className="space-y-1 text-sm">
+                  <p>
+                    <strong>Street:</strong> {selectedEvent.address.street}
+                  </p>
+                  <p>
+                    <strong>Postal Code:</strong>{" "}
+                    {selectedEvent.address.postalCode}
+                  </p>
+                  <p>
+                    <strong>City:</strong> {selectedEvent.address.city}
+                  </p>
+                  <p>
+                    <strong>Country:</strong> {selectedEvent.address.country}
+                  </p>
+                </div>
               </div>
               <div>
                 <p className="font-medium">Organizer</p>
