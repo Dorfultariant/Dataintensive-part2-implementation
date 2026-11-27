@@ -96,6 +96,13 @@ export type TicketCountsDto = {
 
 // Data transmission object format as the related information needs to be passed
 // (address, number of available tickets and actual organizer name rather than just IDs)
+export type Address = {
+  country: string;
+  city: string;
+  street: string;
+  postalCode: string;
+};
+
 export type EventDto = {
   eventId: string;
   eventName: string;
@@ -108,7 +115,7 @@ export type EventDto = {
   availableNormalTickets: number;
   vipPrice: number;
   normalPrice: number;
-  address: string;
+  address: Address;
   organizerId: string;
   organizerName: string;
 };

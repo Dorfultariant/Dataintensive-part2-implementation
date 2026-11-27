@@ -42,6 +42,13 @@ export type EventModel = {
   fkOrganizerId: string;
 };
 
+export type Address = {
+  country: string;
+  city: string;
+  street: string;
+  postalCode: string;
+};
+
 export type EventDto = {
   eventId: string;
   eventName: string;
@@ -54,30 +61,30 @@ export type EventDto = {
   availableNormalTickets: number;
   vipPrice: number;
   normalPrice: number;
-  address: string;
+  address: Address;
   organizerId: string;
   organizerName: string;
 };
 
-export type EventForm = {
-  eventName: string;
-  description: string;
-  eventDate: string;
-  publishDate: string;
-  maxVipTickets: number;
-  maxNormalTickets: number;
-  vipPrice: number;
-  normalPrice: number;
-  address: string;
-};
-
+// export type EventForm = {
+//   eventName: string;
+//   description: string;
+//   eventDate: string;
+//   publishDate: string;
+//   maxVipTickets: number;
+//   maxNormalTickets: number;
+//   vipPrice: number;
+//   normalPrice: number;
+//   address: Address;
+// };
+//
 export type CreateEventRequest = {
-  event: EventForm;
+  event: EventDto;
 };
 
 export type UpdateEventRequest = {
   eventId: string;
-  event: EventForm;
+  event: EventDto;
 };
 
 export type DeleteEventRequest = {

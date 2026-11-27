@@ -92,9 +92,12 @@ export async function getAllEvents(): Promise<EventDto[]> {
       availableNormalTickets: event.maxNormalTickets - normalSold,
       vipPrice: event.vipPrice,
       normalPrice: event.normalPrice,
-      address: location
-        ? `${location.street}, ${location.postalcode} ${location.city}, ${location.country}`
-        : "",
+      address: {
+        street: location.street,
+        postalCode: location.postalcode,
+        city: location.city,
+        country: location.country,
+      },
       organizerId: organizer?.organizerId ?? "",
       organizerName: organizer?.organizationName ?? "",
     };
