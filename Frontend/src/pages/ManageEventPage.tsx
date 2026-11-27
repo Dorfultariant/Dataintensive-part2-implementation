@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useEvents, useManageEvents } from "@/hooks/useEvent";
-import type { EventDto, EventForm } from "@/types/models";
+import type { EventDto } from "@/types/models";
 
 type Operation = "ADD" | "MODIFY" | "DELETE";
 
@@ -25,16 +25,26 @@ function toDatetimeLocal(date?: string): string {
   return d.toISOString().slice(0, 16);
 }
 
-const emptyForm: EventForm = {
+const emptyForm: EventDto = {
+  eventId: "",
   eventName: "",
   description: "",
-  eventDate: toDatetimeLocal(),
-  publishDate: toDatetimeLocal(),
+  eventDate: new Date(),
+  publishDate: new Date(),
   maxVipTickets: 0,
+  availableNormalTickets: 0,
   maxNormalTickets: 0,
+  availableVipTickets: 0,
   vipPrice: 0,
   normalPrice: 0,
-  address: "",
+  address: {
+    country: "",
+    city: "",
+    street: "",
+    postalCode: "",
+  },
+  organizerId: "",
+  organizerName: "",
 };
 
 export default function ManageEventPage() {
@@ -51,7 +61,7 @@ export default function ManageEventPage() {
   // determine the action for event
   const [operation, setOperation] = useState<Operation>("ADD");
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
-  const [form, setForm] = useState<EventForm>(emptyForm);
+  const [form, setForm] = useState<EventDto>(emptyForm);
 
   useEffect(() => {
     if (!selectedEvent) {
@@ -59,15 +69,25 @@ export default function ManageEventPage() {
     }
 
     setForm({
+      eventId: selectedEvent.eventId,
       eventName: selectedEvent.eventName,
       description: selectedEvent.description,
-      eventDate: toDatetimeLocal(selectedEvent.eventDate.toString()),
-      publishDate: toDatetimeLocal(selectedEvent.publishDate.toString()),
+      eventDate: selectedEvent.eventDate,
+      publishDate: selectedEvent.publishDate,
       maxVipTickets: selectedEvent.maxVipTickets,
+      availableNormalTickets: selectedEvent.availableNormalTickets,
       maxNormalTickets: selectedEvent.maxNormalTickets,
+      availableVipTickets: selectedEvent.availableVipTickets,
       vipPrice: selectedEvent.vipPrice,
       normalPrice: selectedEvent.normalPrice,
-      address: selectedEvent.address,
+      address: {
+        country: selectedEvent.address.country,
+        city: selectedEvent.address.city,
+        street: selectedEvent.address.street,
+        postalCode: selectedEvent.address.postalCode,
+      },
+      organizerId: selectedEvent.organizerId,
+      organizerName: selectedEvent.organizerName,
     });
   }, [selectedEvent]);
 
@@ -230,11 +250,11 @@ export default function ManageEventPage() {
                     <Input
                       type="datetime-local"
                       disabled={operation === "DELETE"}
-                      value={form.eventDate}
+                      value={toDatetimeLocal(form.eventDate.toString())}
                       onChange={(e) =>
                         setForm({
                           ...form,
-                          eventDate: e.target.value,
+                          eventDate: new Date(e.target.value),
                         })
                       }
                     />
@@ -244,11 +264,11 @@ export default function ManageEventPage() {
                     <Input
                       type="datetime-local"
                       disabled={operation === "DELETE"}
-                      value={form.publishDate}
+                      value={toDatetimeLocal(form.publishDate.toString())}
                       onChange={(e) =>
                         setForm({
                           ...form,
-                          publishDate: e.target.value,
+                          publishDate: new Date(e.target.value),
                         })
                       }
                     />
@@ -324,19 +344,82 @@ export default function ManageEventPage() {
                   </div>
                 </div>
 
-                <div>
-                  <Label>Address</Label>
+                <div className="space-y-4">
+                  <Label className="text-base">Address</Label>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <Label>Country</Label>
+                      <Input
+                        disabled={operation === "DELETE"}
+                        value={form.address.country}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            address: {
+                              ...form.address,
+                              country: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
 
-                  <Input
-                    disabled={operation === "DELETE"}
-                    value={form.address}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        address: e.target.value,
-                      })
-                    }
-                  />
+                    <div>
+                      <Label>City</Label>
+
+                      <Input
+                        disabled={operation === "DELETE"}
+                        value={form.address.city}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            address: {
+                              ...form.address,
+                              city: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <Label>Street</Label>
+
+                      <Input
+                        disabled={operation === "DELETE"}
+                        value={form.address.street}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            address: {
+                              ...form.address,
+                              street: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Postal Code</Label>
+
+                      <Input
+                        disabled={operation === "DELETE"}
+                        value={form.address.postalCode}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            address: {
+                              ...form.address,
+                              postalCode: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {error && <p className="text-red-500">{error}</p>}

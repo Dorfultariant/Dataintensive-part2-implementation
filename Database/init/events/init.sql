@@ -41,19 +41,19 @@ CREATE TABLE IF NOT EXISTS app.event (
     event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_name TEXT NOT NULL,
     description TEXT NOT NULL,
-    event_timestamp TIMESTAMP NOT NULL,
+    event_date TIMESTAMP NOT NULL,
     publish_date TIMESTAMP DEFAULT NOW(),
     max_vip_tickets INTEGER NOT NULL DEFAULT 0,
     max_normal_tickets INTEGER NOT NULL DEFAULT 0,
     vip_price NUMERIC(10,2) NOT NULL DEFAULT 0.00,
     normal_price NUMERIC(10,2) NOT NULL DEFAULT 0.00,
-    fk_location_id UUID NOT NULL REFERENCES app.location(location_id) ON DELETE CASCADE,
-    fk_organizer_id UUID NOT NULL REFERENCES app.organizer(organizer_id) ON DELETE CASCADE
+    fk_location_id UUID NOT NULL REFERENCES app.location(location_id) ON DELETE SET NULL,
+    fk_organizer_id UUID NOT NULL REFERENCES app.organizer(organizer_id) ON DELETE SET NULL
 );
 
 /* Again, this information is queried a lot, which is why indexing might be benefitial for it */
-CREATE INDEX IF NOT EXISTS idx_event_timestamp
-    ON app.event(event_timestamp);
+CREATE INDEX IF NOT EXISTS idx_event_date
+    ON app.event(event_date);
 
 CREATE INDEX IF NOT EXISTS idx_event_organizer
     ON app.event(fk_organizer_id);

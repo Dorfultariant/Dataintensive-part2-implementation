@@ -1,6 +1,11 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { authorizeByRole } from "../middleware/authorization.middleware";
 import { getAllEvents, getOneEvent } from "../controllers/event.controller";
+import {
+  addEvent,
+  updateEvent,
+  removeEvent,
+} from "../controllers/organizer.controller";
 import { helloThere } from "../controllers/protected.controller";
 import { Router } from "express";
 
@@ -35,7 +40,7 @@ router.post(
   "/add-event",
   authenticateToken,
   authorizeByRole("organizer", "admin"),
-  helloThere,
+  addEvent,
 ); // Add real controller function
 
 // Route for updating an event (user must be authenticated as organizer or admin)
@@ -43,7 +48,7 @@ router.patch(
   "/update-event",
   authenticateToken,
   authorizeByRole("organizer", "admin"),
-  helloThere,
+  updateEvent,
 ); // Add real controller function
 
 // Route for deleting an event (user must be authenticated as organizer or admin)
@@ -51,7 +56,7 @@ router.delete(
   "/delete-event",
   authenticateToken,
   authorizeByRole("organizer", "admin"),
-  helloThere,
+  removeEvent,
 ); // Add real controller function
 
 // Route for adding an organizer role to a user (this can be done by admin)
