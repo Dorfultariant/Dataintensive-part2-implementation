@@ -1,4 +1,4 @@
-import { postJSON, getJSON } from "@/services/utils";
+import { deleteJSON, postJSON, patchJSON, getJSON } from "@/services/utils";
 import type {
   EventModel,
   EventDto,
@@ -31,11 +31,12 @@ export async function insertEvent(
 export async function updateEvent(
   event: UpdateEventRequest,
 ): Promise<EventDto> {
-  return postJSON("/events/update-event", event);
+  console.log("Event via API:", event);
+  return patchJSON("/events/update-event", event);
 }
 
 export async function deleteEvent(event: DeleteEventRequest): Promise<void> {
-  return postJSON("/events/delete-event", event);
+  return deleteJSON("/events/delete-event", event);
 }
 
 export async function addOrganizer(organizer: OrganizerModel): Promise<null> {

@@ -66,18 +66,6 @@ export type EventDto = {
   organizerName: string;
 };
 
-// export type EventForm = {
-//   eventName: string;
-//   description: string;
-//   eventDate: string;
-//   publishDate: string;
-//   maxVipTickets: number;
-//   maxNormalTickets: number;
-//   vipPrice: number;
-//   normalPrice: number;
-//   address: Address;
-// };
-//
 export type CreateEventRequest = {
   event: EventDto;
 };
