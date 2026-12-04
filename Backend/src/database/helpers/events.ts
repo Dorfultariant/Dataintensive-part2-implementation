@@ -336,7 +336,7 @@ async function getEventsByOrganizer(
   organizerId: string,
 ): Promise<EventModel[]> {
   const res = await eventsDb.query(
-    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_timestamp`,
+    `SELECT * FROM app.event WHERE fk_organizer_id = $1 ORDER BY event_date`,
     [organizerId],
   );
 
@@ -347,7 +347,7 @@ async function getEventsByLocation(locationId: string): Promise<EventModel[]> {
   const res = await eventsDb.query(
     `SELECT * FROM app.event
         WHERE fk_location_id = $1
-       ORDER BY event_timestamp`,
+       ORDER BY event_date`,
     [locationId],
   );
 
@@ -370,7 +370,7 @@ async function createEvent(
     `INSERT INTO app.event
       (event_name,
        description,
-       event_timestamp,
+       event_date,
        publish_date,
        max_vip_tickets,
        max_normal_tickets,

@@ -1,7 +1,5 @@
-<<<<<<< HEAD
-import { EventModel, PaymentEnum, PaymentModel, RoleEnum, TicketCountsPerPayment, TicketStatus, UserModel } from "../database/models";
-=======
 import {
+  EventModel,
   Address,
   PaymentEnum,
   PaymentModel,
@@ -9,8 +7,8 @@ import {
   TicketStatus,
   UserModel,
   EventDto,
+  TicketCountsPerPayment
 } from "../database/models";
->>>>>>> origin/main
 
 // NOTE: Helps typing the request and response objects
 export type PasswordAuthenticationResponse = {
@@ -85,7 +83,6 @@ export type completePaymentResponse = {
   };
 };
 
-<<<<<<< HEAD
 export type paymentDto = {
   payment: {
     amount: number,
@@ -104,18 +101,12 @@ export type paymentDto = {
 export type paymentsResponse = {
   payments: paymentDto[]
 }
-=======
 export type payment = {
   id: string;
   amount: number;
   creation_time: Date;
   payment_time: Date;
 };
-
-export type paymentsResponse = {
-  payments: payment[];
-};
->>>>>>> origin/main
 
 export type CreateEventRequest = {
   event: EventDto;
@@ -158,7 +149,6 @@ export function mapPaymentResponse(
   };
 }
 
-<<<<<<< HEAD
 export function mapPaymentList(paymentList: PaymentModel[], ticketList: TicketCountsPerPayment[], eventList: EventModel[]): paymentsResponse {
   const response: paymentsResponse = { payments: paymentList.flatMap(p => {
     const ticket = ticketList.find(t => t.paymentId === p.paymentId);
@@ -180,18 +170,6 @@ export function mapPaymentList(paymentList: PaymentModel[], ticketList: TicketCo
     }]
   })}
   return response;
-=======
-export function mapPaymentList(payments: PaymentModel[]): paymentsResponse {
-  const paymentList: payment[] = payments.map(
-    ({ paymentId, amount, creationTime, paymentTime }) => ({
-      id: paymentId,
-      amount: amount,
-      creation_time: creationTime,
-      payment_time: paymentTime,
-    }),
-  );
-  return { payments: paymentList };
->>>>>>> origin/main
 }
 
 export function mapProfileDataResponse(user: UserModel): profileDataResponse {

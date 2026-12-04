@@ -23,7 +23,7 @@ function mapUser(row: Record<string, unknown>): UserModel {
 
 function mapAuth(row: Record<string, unknown>): AuthModel {
   return {
-    authId: String(row.auth_id),
+    authId: String(row.authentication_id),
     passwordHash: String(row.password_hash),
     fkUserId: String(row.fk_user_id),
   };
