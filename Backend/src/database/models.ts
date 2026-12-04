@@ -45,6 +45,7 @@ export type PaymentModel = {
   paymentTime: Date | null;
   cancelsAt: Date | null;
   fkUserId: string;
+  fkEventId: string;
 };
 
 // Event database
@@ -90,6 +91,12 @@ export type EventModel = {
 
 export type TicketCountsDto = {
   eventId: string;
+  vipSold: number;
+  normalSold: number;
+};
+
+export type TicketCountsPerPayment = {
+  paymentId: string;
   vipSold: number;
   normalSold: number;
 };

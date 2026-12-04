@@ -34,6 +34,7 @@ function mapOrganizer(row: Record<string, unknown>): OrganizerModel {
     companyContactName: String(row.company_contact_name),
     description: String(row.description),
     joined: row.joined as Date,
+    fkUserId: String(row.fk_user_id),
     fkRegionId: String(row.fk_region_id),
   };
 }
@@ -287,6 +288,16 @@ async function getOrganizersByIds(
   return res.rows.map(mapOrganizer);
 }
 
+async function getEventsByIds(eventIds: string[]) {
+  const res = await eventsDb.query(`
+      SELECT * FROM app.event
+      WHERE event_id = ANY($1::uuid[])
+    `, [eventIds]
+  );
+  return res.rows.map(mapEvent);
+}
+
+
 // Returns all locations defined in the id list
 async function getLocationsByIds(
   locationIds: string[],
@@ -503,4 +514,5 @@ export default {
   updateEvent,
   deleteEvent,
   getEventDetails,
+  getEventsByIds,
 };

@@ -68,6 +68,7 @@ export async function createPayment(
     amount,
     cancelAt,
     userId,
+    event.eventId
   );
   if (!payment) {
     throw new AppError("Payment could not be created", 500);
