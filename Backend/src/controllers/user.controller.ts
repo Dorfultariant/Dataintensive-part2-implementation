@@ -26,6 +26,8 @@ import {
   PaymentEnum,
   TicketModel,
   RoleEnum,
+  TicketCountsDto,
+  TicketCountsPerPayment
 } from "../database/models";
 
 /* 
@@ -232,7 +234,7 @@ export async function completePayment(
   }
 }
 
-export async function getCompleteUserPayments(
+export async function getCompleteUserPayments( //take in get reequest and return paymentResponse
   req: AuthenticatedRequest,
   res: Response<paymentsResponse>,
   next: NextFunction,
@@ -242,10 +244,15 @@ export async function getCompleteUserPayments(
       throw new AppError("Unauthorized: client must be authenticated", 401);
     }
     const { userId, email } = req.authUser;
-    const paymentList: PaymentModel[] =
-      await UserService.getCompletePaymentsByUserId(userId);
+    const paymentList: PaymentModel[] = await UserService.getCompletePaymentsByUserId(userId); // list of payments for the authenticated user
+    
+    const eventIds: string[] = paymentList.map(p => p.fkEventId); // events ids
+    const paymentIds: string[] = paymentList.map(p => p.paymentId); // payment ids
 
-    return res.status(200).json(mapPaymentList(paymentList));
+    const eventList: EventModel[] = await EventService.getEventsByIds(eventIds); // list of events for user's payments
+    const ticketList: TicketCountsPerPayment[] = await TicketService.getTicketCountsByPaymentIds(paymentIds); // list of ticket counts for user's payments
+
+    return res.status(200).json(mapPaymentList(paymentList, ticketList, eventList));
   } catch (e) {
     next(e);
   }

@@ -28,9 +28,9 @@ CREATE TABLE IF NOT EXISTS app.ticket (
     expires_at TIMESTAMP DEFAULT NULL,
     cancels_at TIMESTAMP DEFAULT NULL,
     /* due to these referencing external dbs, they are not foreign keys */
-    user_id UUID NOT NULL,
-    event_id UUID NOT NULL,
-    payment_id UUID DEFAULT NULL
+    fk_user_id UUID NOT NULL,
+    fk_event_id UUID NOT NULL,
+    fk_payment_id UUID DEFAULT NULL
 );
 
 /* Indexing for the tickets for faster querying of the sold / reserved counts,
@@ -38,10 +38,10 @@ CREATE TABLE IF NOT EXISTS app.ticket (
    which is why indexing could be benefitial 
    */
 CREATE INDEX IF NOT EXISTS idx_ticket_event
-    ON app.ticket(event_id);
+    ON app.ticket(fk_event_id);
 
 CREATE INDEX IF NOT EXISTS idx_ticket_user
-    ON app.ticket(user_id);
+    ON app.ticket(fk_user_id);
 
 CREATE INDEX IF NOT EXISTS idx_ticket_status
     ON app.ticket(ticket_status);
