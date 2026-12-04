@@ -44,7 +44,7 @@ function mapEvent(row: Record<string, unknown>): EventModel {
     eventId: String(row.event_id),
     eventName: String(row.event_name),
     description: String(row.description),
-    eventDate: row.event_timestamp as Date,
+    eventDate: row.event_date as Date,
     publishDate: row.publish_date as Date,
     maxVipTickets: Number(row.max_vip_tickets),
     maxNormalTickets: Number(row.max_normal_tickets),
@@ -156,6 +156,42 @@ async function createLocation(
   }
 
   return mapLocation(res.rows[0]);
+}
+
+async function updateLocation(
+  locationId: string,
+  country: string,
+  city: string,
+  street: string,
+  postalcode: string,
+): Promise<LocationModel | null> {
+  const res = await eventsDb.query(
+    `
+    UPDATE app.location
+    SET
+      country = $2,
+      city = $3,
+      street = $4,
+      postalcode = $5
+    WHERE location_id = $1
+    RETURNING *
+    `,
+    [locationId, country, city, street, postalcode],
+  );
+
+  return res.rows[0] ? mapLocation(res.rows[0]) : null;
+}
+
+async function deleteLocation(locationId: string): Promise<boolean> {
+  const res = await eventsDb.query(
+    `
+    DELETE FROM app.location
+    WHERE location_id = $1
+    `,
+    [locationId],
+  );
+
+  return res.rowCount === 1;
 }
 
 async function getOrganizerById(
@@ -283,7 +319,7 @@ async function getEventById(eventId: string): Promise<EventModel | null> {
 
 async function getAllAvailableEvents(): Promise<EventModel[]> {
   const res = await eventsDb.query(`
-    SELECT * FROM app.event ORDER BY event_timestamp`);
+    SELECT * FROM app.event ORDER BY event_date`);
   return res.rows.map(mapEvent);
 }
 
@@ -366,6 +402,63 @@ async function createEvent(
   return mapEvent(res.rows[0]);
 }
 
+async function updateEvent(
+  eventId: string,
+  eventName: string,
+  description: string,
+  eventDate: Date,
+  publishDate: Date,
+  maxVipTickets: number,
+  maxNormalTickets: number,
+  vipPrice: number,
+  normalPrice: number,
+  locationId: string,
+): Promise<EventModel | null> {
+  const res = await eventsDb.query(
+    `
+    UPDATE app.event
+    SET
+      event_name = $2,
+      description = $3,
+      event_date = $4,
+      publish_date = $5,
+      max_vip_tickets = $6,
+      max_normal_tickets = $7,
+      vip_price = $8,
+      normal_price = $9,
+      fk_location_id = $10
+    WHERE event_id = $1
+    RETURNING *
+    `,
+    [
+      eventId,
+      eventName,
+      description,
+      eventDate,
+      publishDate,
+      maxVipTickets,
+      maxNormalTickets,
+      vipPrice,
+      normalPrice,
+      locationId,
+    ],
+  );
+
+  return res.rows[0] ? mapEvent(res.rows[0]) : null;
+}
+
+async function deleteEvent(eventId: string): Promise<boolean> {
+  const res = await eventsDb.query(
+    `
+    DELETE FROM app.event
+    WHERE event_id = $1
+    `,
+    [eventId],
+  );
+
+  return res.rowCount === 1;
+}
+
 async function getEventDetails(eventId: string): Promise<EventDetails | null> {
   const event = await getEventById(eventId);
 
@@ -409,6 +502,8 @@ export default {
   getOrganizersByRegion,
   getOrganizersByIds,
   getLocationsByIds,
+  updateLocation,
+  deleteLocation,
   createOrganizer,
   getEventById,
   getEventsByIds,
@@ -416,5 +511,7 @@ export default {
   getEventsByOrganizer,
   getEventsByLocation,
   createEvent,
+  updateEvent,
+  deleteEvent,
   getEventDetails,
 };

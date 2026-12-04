@@ -75,6 +75,18 @@ export async function patchJSON<T>(path: string, body: unknown): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// DELETE method helper
+export async function deleteJSON<T>(path: string, body: unknown): Promise<T> {
+  // For the localhost setup, just use the localhost:3001 for the VITE API URL
+  return requestJSON(`${import.meta.env.VITE_API_URL}/api${path}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
 // Internal wrapper to add the session token for post request if it exists and handle generic errors
 // 	thats the idea at least.
 async function requestJSON<T>(path: string, init: RequestInit): Promise<T> {

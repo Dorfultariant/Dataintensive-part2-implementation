@@ -55,7 +55,20 @@ export function EventCard({ event, onPurchase }: EventCardProps) {
           {/* Row 4 */}
           <div>
             <label className="text-xs font-medium">Address</label>
-            <div className="border p-2 h-full">{event.address}</div>
+            <div className="border p-2 h-full space-y-1">
+              <div>
+                <strong>Street:</strong> {event.address.street}
+              </div>
+              <div>
+                <strong>Postal Code:</strong> {event.address.postalCode}
+              </div>
+              <div>
+                <strong>City:</strong> {event.address.city}
+              </div>
+              <div>
+                <strong>Country:</strong> {event.address.country}
+              </div>
+            </div>{" "}
           </div>
 
           <div className="space-y-2">
