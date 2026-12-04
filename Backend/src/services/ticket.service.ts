@@ -10,8 +10,6 @@ import {
   TicketType,
   TicketModel,
   TicketStatus,
-  TicketCountsDto,
-  TicketCountsPerPayment
 } from "../database/models";
 
 export async function createTickets(
@@ -46,14 +44,6 @@ export async function getTicketsByPaymentId(
     throw new AppError("Tickets were not found", 404);
   }
   return tickets;
-}
-
-export async function getTicketCountsByPaymentIds(paymentIds: string[]): Promise<TicketCountsPerPayment[]> {
-  const counts: TicketCountsPerPayment[] = await db_tickets.getTicketCountsForPayments(paymentIds);
-  if (counts.length === 0) {
-    throw new AppError("No tickets were found", 404)
-  };
-  return counts;
 }
 
 export async function updateTicketStatus(
