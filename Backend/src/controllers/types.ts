@@ -1,4 +1,5 @@
 import {
+  EventModel,
   Address,
   PaymentEnum,
   PaymentModel,
@@ -6,6 +7,7 @@ import {
   TicketStatus,
   UserModel,
   EventDto,
+  TicketCountsPerPayment
 } from "../database/models";
 
 // NOTE: Helps typing the request and response objects
@@ -63,7 +65,7 @@ export type reserveTicketsResponse = {
     status: string;
   };
   tickets: {
-    cancelsAt: Date;
+    cancelsAt: Date | null;
   };
 };
 
@@ -77,9 +79,24 @@ export type completePaymentResponse = {
     id: string;
     amount: number;
     status: PaymentEnum;
-    paymentTime: Date;
+    paymentTime: Date | null;
   };
 };
+
+export type paymentDto = {
+  payment: {
+    amount: number,
+    status: PaymentEnum,
+    paymentTime: Date | null,
+  },
+  tickets: {
+    normalCount: number,
+    vipCount: number,
+    eventName: string,
+    eventAddress: string,
+    eventDate: Date,
+  }
+}
 
 export type payment = {
   id: string;
@@ -89,7 +106,7 @@ export type payment = {
 };
 
 export type paymentsResponse = {
-  payments: payment[];
+  payments: paymentDto[];
 };
 
 export type CreateEventRequest = {
@@ -133,16 +150,27 @@ export function mapPaymentResponse(
   };
 }
 
-export function mapPaymentList(payments: PaymentModel[]): paymentsResponse {
-  const paymentList: payment[] = payments.map(
-    ({ paymentId, amount, creationTime, paymentTime }) => ({
-      id: paymentId,
-      amount: amount,
-      creation_time: creationTime,
-      payment_time: paymentTime,
-    }),
-  );
-  return { payments: paymentList };
+export function mapPaymentList(paymentList: PaymentModel[], ticketList: TicketCountsPerPayment[], eventList: EventModel[]): paymentsResponse {
+  const response: paymentsResponse = { payments: paymentList.flatMap(p => {
+    const ticket = ticketList.find(t => t.paymentId === p.paymentId);
+    const event = eventList.find(e => e.eventId === p.fkEventId);
+    if (!event || !ticket) {return []}
+    return [{
+      payment: {
+        amount: p.amount,
+        status: p.paymentStatus,
+        paymentTime: p.paymentTime 
+      },
+      tickets: {
+        normalCount: ticket.normalSold,
+        vipCount: ticket.vipSold,
+        eventName: event.eventName,
+        eventAddress: event.eventName,
+        eventDate: event.eventDate,
+      }
+    }]
+  })}
+  return response;
 }
 
 export function mapProfileDataResponse(user: UserModel): profileDataResponse {

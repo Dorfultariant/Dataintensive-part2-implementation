@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/errors";
 import { ticketsDb } from "../db";
-import { TicketType, TicketStatus, TicketModel, TicketCountsDto } from "../models";
+import { TicketType, TicketStatus, TicketModel, TicketCountsDto, TicketCountsPerPayment } from "../models";
 
 function mapTicket(row: Record<string, unknown>): TicketModel {
   return {
@@ -13,6 +13,7 @@ function mapTicket(row: Record<string, unknown>): TicketModel {
     cancelsAt: row.cancels_at as Date,
     fkUserId: String(row.fk_user_id),
     fkPaymentId: String(row.fk_payment_id),
+    fkEventId: String(row.fk_event_id),
   };
 }
 
@@ -44,9 +45,9 @@ export default {
         ticket_type,
         expires_at,
         cancels_at,
-        user_id,
-        event_id,
-        payment_id
+        fk_user_id,
+        fk_event_id,
+        fk_payment_id
       )
       VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *
@@ -61,7 +62,7 @@ export default {
   ): Promise<TicketModel[] | null> {
     const res = await ticketsDb.query(
       `
-      SELECT * FROM app.ticket WHERE payment_id = $1
+      SELECT * FROM app.ticket WHERE fk_payment_id = $1
       `,
       [paymentId],
     );
@@ -126,7 +127,7 @@ export default {
     const res = await ticketsDb.query(
       `
     SELECT
-      event_id,
+      fk_event_id,
 
       COUNT(*) FILTER (
         WHERE ticket_type = 'VIP' AND ticket_status = 'PAID'
@@ -137,19 +138,52 @@ export default {
       ) AS normal_sold
 
     FROM app.ticket
-    WHERE event_id = ANY($1::uuid[])
-    GROUP BY event_id
+    WHERE fk_event_id = ANY($1::uuid[])
+    GROUP BY fk_event_id
     `,
       [eventIds],
     );
 
     return res.rows.map((row) => ({
-      eventId: String(row.event_id),
+      eventId: String(row.fk_event_id),
       vipSold: Number(row.vip_sold),
       normalSold: Number(row.normal_sold),
     }));
   },
 
+  async getTicketCountsForPayments(
+    paymentIds: string[],
+  ): Promise<TicketCountsPerPayment[]> {
+    if (paymentIds.length === 0) {
+      return [];
+    }
+
+    const res = await ticketsDb.query(
+      `
+    SELECT
+      fk_payment_id,
+
+      COUNT(*) FILTER (
+        WHERE ticket_type = 'VIP' AND ticket_status = 'PAID'
+      ) AS vip_sold,
+
+      COUNT(*) FILTER (
+        WHERE ticket_type = 'NORMAL' AND ticket_status = 'PAID'
+      ) AS normal_sold
+
+    FROM app.ticket
+    WHERE fk_payment_id = ANY($1::uuid[])
+    GROUP BY fk_payment_id
+    `,
+      [paymentIds],
+    );
+
+    return res.rows.map((row) => ({
+      paymentId: String(row.fk_payment_id),
+      vipSold: Number(row.vip_sold),
+      normalSold: Number(row.normal_sold),
+  }))},
+  
   async generateReservedTicketsForPayment(
     eventId: string,
     normalCount: number,
@@ -172,7 +206,7 @@ export default {
         FROM (
           SELECT ticket_id, ticket_type
           FROM app.ticket
-          WHERE event_id = $1
+          WHERE fk_event_id = $1
             AND ticket_status IN ('PAID', 'RESERVED')
             AND (expires_at IS NULL OR expires_at > NOW())
             AND (cancels_at IS NULL OR cancels_at > NOW())
@@ -193,9 +227,9 @@ export default {
             ticket_type,
             expires_at,
             cancels_at,
-            user_id,
-            event_id,
-            payment_id
+            fk_user_id,
+            fk_event_id,
+            fk_payment_id
           )
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
@@ -210,9 +244,9 @@ export default {
             ticket_type,
             expires_at,
             cancels_at,
-            user_id,
-            event_id,
-            payment_id
+            fk_user_id,
+            fk_event_id,
+            fk_payment_id
           )
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
