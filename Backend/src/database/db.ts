@@ -35,7 +35,7 @@ export const ticketsDb = new Pool({
 
 export const eventsReplicateDb = new Pool({
   host: process.env.DB_EVENTS_REPLICATE_HOST ?? "localhost",
-  port: Number(process.env.DB_EVENTS_REPLICATE_PORT ?? 5117),
+  port: Number(process.env.DB_EVENTS_REPLICATE_PORT ?? 7117),
   database: process.env.DB_EVENTS_REPLICATE_NAME,
   user: process.env.DB_EVENTS_REPLICATE_USER,
   password: process.env.DB_EVENTS_REPLICATE_PASSWORD,
@@ -45,5 +45,10 @@ export const eventsReplicateDb = new Pool({
 });
 
 export async function closeDatabases() {
-  await Promise.all([usersDb.end(), ticketsDb.end(), eventsDb.end()]);
+  await Promise.all([
+    usersDb.end(),
+    ticketsDb.end(),
+    eventsDb.end(),
+    eventsReplicateDb.end(),
+  ]);
 }
