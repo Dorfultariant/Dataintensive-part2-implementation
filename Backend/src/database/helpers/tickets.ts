@@ -1,6 +1,12 @@
 import { AppError } from "../../utils/errors";
 import { ticketsDb } from "../db";
-import { TicketType, TicketStatus, TicketModel, TicketCountsDto, TicketCountsPerPayment } from "../models";
+import {
+  TicketType,
+  TicketStatus,
+  TicketModel,
+  TicketCountsDto,
+  TicketCountsPerPayment,
+} from "../models";
 
 function mapTicket(row: Record<string, unknown>): TicketModel {
   return {
@@ -130,11 +136,11 @@ export default {
       fk_event_id,
 
       COUNT(*) FILTER (
-        WHERE ticket_type = 'VIP' AND ticket_status = 'PAID'
+        WHERE ticket_type = 'VIP' AND (ticket_status = 'PAID' OR ticket_status = 'RESERVED')
       ) AS vip_sold,
 
       COUNT(*) FILTER (
-        WHERE ticket_type = 'NORMAL' AND ticket_status = 'PAID'
+        WHERE ticket_type = 'NORMAL' AND (ticket_status = 'PAID' OR ticket_status = 'RESERVED')
       ) AS normal_sold
 
     FROM app.ticket
@@ -182,8 +188,9 @@ export default {
       paymentId: String(row.fk_payment_id),
       vipSold: Number(row.vip_sold),
       normalSold: Number(row.normal_sold),
-  }))},
-  
+    }));
+  },
+
   async generateReservedTicketsForPayment(
     eventId: string,
     normalCount: number,
@@ -193,12 +200,12 @@ export default {
     userId: string,
     paymentId: string,
     expiresAt: Date,
-    cancelsAt: Date
-
-  ) { // check that tickets are available and generate them
+    cancelsAt: Date,
+  ) {
+    // check that tickets are available and generate them
     const client = await ticketsDb.connect(); // use same connection for transaction
     try {
-      await client.query('BEGIN'); //start transaction
+      await client.query("BEGIN"); //start transaction
       const { rows } = await client.query<{ vip: number; normal: number }>( //lock the event rows for update (prevent race condition) and return sold tickets counts for vip and normal
         `SELECT
           COUNT(*) FILTER (WHERE ticket_type = 'VIP')::int    AS vip,
@@ -212,15 +219,20 @@ export default {
             AND (cancels_at IS NULL OR cancels_at > NOW())
           FOR UPDATE
         ) AS active_tickets`,
-        [eventId]
+        [eventId],
       );
 
       const { vip: vipSold, normal: normalSold } = rows[0];
 
-      if (normalSold + normalCount > maxNormalCount || vipSold + vipCount > maxVipCount) { // check if tickets available
-        throw new AppError("Not enough tickets available", 409) //conflic: not enough tickets available
+      if (
+        normalSold + normalCount > maxNormalCount ||
+        vipSold + vipCount > maxVipCount
+      ) {
+        // check if tickets available
+        throw new AppError("Not enough tickets available", 409); //conflic: not enough tickets available
       }
-      for (let i = 0; i < vipCount; i++) { // insert normal tickets
+      for (let i = 0; i < vipCount; i++) {
+        // insert normal tickets
         await client.query(
           `
           INSERT INTO app.ticket (
@@ -234,10 +246,18 @@ export default {
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
         `,
-          ["VIP" as TicketType, expiresAt, cancelsAt, userId, eventId, paymentId],
+          [
+            "VIP" as TicketType,
+            expiresAt,
+            cancelsAt,
+            userId,
+            eventId,
+            paymentId,
+          ],
         );
       }
-      for (let i = 0; i < normalCount; i++) { // insert vip tickets
+      for (let i = 0; i < normalCount; i++) {
+        // insert vip tickets
         await client.query(
           `
           INSERT INTO app.ticket (
@@ -251,15 +271,22 @@ export default {
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
         `,
-          ["NORMAL" as TicketType, expiresAt, cancelsAt, userId, eventId, paymentId],
+          [
+            "NORMAL" as TicketType,
+            expiresAt,
+            cancelsAt,
+            userId,
+            eventId,
+            paymentId,
+          ],
         );
       }
-      await client.query('COMMIT'); //commit changes
+      await client.query("COMMIT"); //commit changes
     } catch (e) {
-      await client.query('ROLLBACK'); // discard changes if error happens
-      throw e
+      await client.query("ROLLBACK"); // discard changes if error happens
+      throw e;
     } finally {
       client.release(); // release connection to the pool
     }
-  }
+  },
 };
