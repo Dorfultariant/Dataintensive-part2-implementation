@@ -1,9 +1,5 @@
-import { getJSON, postJSON } from "@/services/utils";
+import { postJSON } from "@/services/utils";
 import type { UserModel, TicketModel } from "@/types/models";
-
-export async function fetchAllTickets(): Promise<any[]> {
-  return getJSON("/ticket/all-user-tickets");
-}
 
 export async function addTicket(
   user: UserModel,
