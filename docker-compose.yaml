@@ -30,12 +30,20 @@ services:
       DB_TICKETS_NAME: ${POSTGRES_DB}
       DB_TICKETS_USER: ${POSTGRES_USER}
       DB_TICKETS_PASSWORD: ${POSTGRES_PASSWORD}
-
+  
+      ## Global main events
       DB_EVENTS_HOST: db-events
       DB_EVENTS_PORT: 5432
       DB_EVENTS_NAME: ${POSTGRES_DB}
       DB_EVENTS_USER: ${POSTGRES_USER}
       DB_EVENTS_PASSWORD: ${POSTGRES_PASSWORD}
+      
+      ## Replicate of events
+      DB_EVENTS_REPLICATE_HOST: db-replicate-events
+      DB_EVENTS_REPLICATE_PORT: 5432
+      DB_EVENTS_REPLICATE_NAME: ${POSTGRES_DB}
+      DB_EVENTS_REPLICATE_USER: ${POSTGRES_USER}
+      DB_EVENTS_REPLICATE_PASSWORD: ${POSTGRES_PASSWORD}
 
     networks:
       - application
@@ -47,6 +55,11 @@ services:
         condition: service_healthy
       db-tickets:
         condition: service_healthy
+      ## We want to make sure that the replicate is available before backend is ignited
+      db-replicate-events:
+        condition: service_healthy
+      db-replicate-events-replication-init:
+        condition: service_completed_successfully
 
   frontend:
     image: node:22-alpine
@@ -73,10 +86,22 @@ services:
         condition: service_started
 
 
+  # PUBLICATION database ie. main database to which writes are done
   db-events:
     image: postgres:16-alpine
     container_name: hellticket-db-events
-
+    # REPLICATION configurations, logical, 10 subscribers, 1GB (should suffice for now)
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - max_slot_wal_keep_size=1GB
+    
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -165,6 +190,102 @@ services:
       retries: 10
       start_period: 10s
 
+  # SUBSCRIBER database which replicates from the PUBLICATION database "events"
+  db-replicate-events:
+    image: postgres:16-alpine
+    container_name: hellticket-db-replicate-events
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    volumes:
+      - pg_data_replicate_events:/var/lib/postgresql/data
+      - ./Database/init/replicated_events/:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - application
+
+    ports:
+      - "5436:5432"
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  
+  # This is an initialization service to reduce number of commands that need to be run separately on the host PC
+  db-replicate-events-replication-init:
+    image: postgres:16-alpine
+    container_name: hellticket-db-replicate-events-replication-init
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    networks:
+      - application
+
+    depends_on:
+      db-events:
+        condition: service_healthy
+      db-replicate-events:
+        condition: service_healthy
+
+    restart: "no"
+
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        export PGPASSWORD="$${POSTGRES_PASSWORD}"
+        SUBSCRIPTION_EXISTS=$$(psql \
+          --host=db-replicate-events \
+          --username="$${POSTGRES_USER}" \
+          --dbname="$${POSTGRES_DB}" \
+          --tuples-only \
+          --no-align \
+          --command="SELECT 1
+                     FROM pg_subscription
+                     WHERE subname = 'replicate_events_subscription';")
+
+        if [ "$${SUBSCRIPTION_EXISTS}" = "1" ]; then
+          echo "Replicated events subscription already exists."
+          exit 0
+        fi
+
+        echo "Creating replicated events subscription."
+
+        psql \
+          --host=db-replicate-events \
+          --username="$${POSTGRES_USER}" \
+          --dbname="$${POSTGRES_DB}" \
+          --set=ON_ERROR_STOP=1 \
+          --command="CREATE SUBSCRIPTION replicate_events_subscription
+                     CONNECTION
+                       'host=db-events
+                        port=5432
+                        dbname=$${POSTGRES_DB}
+                        user=$${POSTGRES_USER}
+                        password=$${POSTGRES_PASSWORD}'
+                     PUBLICATION events_publication
+                     WITH (
+                       copy_data = true,
+                       create_slot = true,
+                       enabled = true
+                     );"
+
+        echo "Replicated events subscription created."
+
 volumes:
   backend_node_modules:
   frontend_node_modules:
@@ -172,6 +293,7 @@ volumes:
   pg_data_events:
   pg_data_users:
   pg_data_tickets:
+  pg_data_replicate_events:
 
 networks:
   application:
