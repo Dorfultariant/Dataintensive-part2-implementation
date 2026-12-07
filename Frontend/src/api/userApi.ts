@@ -7,6 +7,7 @@ import type {
   reserveTicketsResponse,
   completePaymentBody,
   completePaymentResponse,
+  paymentsResponse,
 } from "@/types/models";
 
 export async function updateProfileApi(
@@ -29,4 +30,8 @@ export async function purchaseTicket(
   eventTicketPurchase: completePaymentBody,
 ): Promise<completePaymentResponse> {
   return await postJSON("/user/make-payment", eventTicketPurchase);
+}
+
+export async function fetchAllTickets(): Promise<paymentsResponse> {
+  return getJSON("/user/all-user-payments");
 }

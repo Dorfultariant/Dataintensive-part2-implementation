@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import type {
   EventDto,
-  TicketModel,
+  paymentDto,
   reserveTicketsBody,
   reserveTicketsResponse,
   UserModel,
@@ -14,14 +14,12 @@ import { usePurchaseTickets, useTickets } from "@/hooks/useUser";
 
 type Props = {
   selectedEvent: EventDto | null;
-  usersTickets: TicketModel[] | null;
   user: UserModel | null;
   onPurchaseSuccess: () => void;
 };
 
 export function RightSidebarTabs({
   selectedEvent,
-  usersTickets,
   user,
   onPurchaseSuccess,
 }: Props) {
@@ -37,7 +35,23 @@ export function RightSidebarTabs({
     | "error"
     | "cancelled"
   >("idle");
+  const [payments, setPayments] = useState<paymentDto[]>([]);
+  const [ticketsLoaded, setTicketsLoaded] = useState(false);
 
+  async function loadTickets() {
+    if (!user) {
+      return;
+    }
+    try {
+      const res = await fetchTickets();
+      if (res) {
+        setPayments(res.payments);
+        setTicketsLoaded(true);
+      }
+    } catch (err) {
+      console.error("Failed to fetch tickets", err);
+    }
+  }
   const [reservation, setReservation] = useState<reserveTicketsResponse | null>(
     null,
   );
@@ -79,6 +93,7 @@ export function RightSidebarTabs({
           authorizePayment,
         });
         setPurchaseState("completed");
+        await loadTickets();
         onPurchaseSuccess();
       } catch (err) {
         console.error(err);
@@ -95,12 +110,18 @@ export function RightSidebarTabs({
       <Tabs defaultValue="event" className="flex h-full flex-col">
         <TabsList className="mx-4 mt-4 grid grid-cols-3">
           <TabsTrigger value="event">Event</TabsTrigger>
-          <TabsTrigger value="tickets" onClick={fetchTickets}>
+          <TabsTrigger
+            value="tickets"
+            onClick={() => {
+              if (!ticketsLoaded) {
+                loadTickets();
+              }
+            }}
+          >
             Tickets
           </TabsTrigger>
           <TabsTrigger value="profile">Profile</TabsTrigger>
         </TabsList>
-
         <TabsContent value="event" className="flex-1 overflow-y-auto p-4">
           {selectedEvent ? (
             <div className="space-y-4 text-left">
@@ -260,31 +281,52 @@ export function RightSidebarTabs({
             </div>
           )}
         </TabsContent>
-
         <TabsContent value="tickets" className="flex-1 overflow-y-auto p-4">
           <h2 className="mb-4 text-lg font-semibold">My Tickets</h2>
-          <div className="space-y-3 text-left">
-            {usersTickets?.map((ticket) => (
-              <div key={ticket.ticketId} className="rounded-lg border p-3">
-                <div className="font-medium">
-                  Status: {ticket.ticketStatus.toString()}
+          {!user ? (
+            <p className="text-muted-foreground">
+              Please login to view your tickets.
+            </p>
+          ) : (
+            <div className="space-y-3 text-left">
+              {payments.map((payment, index) => (
+                <div key={index} className="rounded-lg border p-3">
+                  <div className="font-medium">{payment.tickets.eventName}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {payment.tickets.eventAddress}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Event:{" "}
+                    {new Date(payment.tickets.eventDate).toLocaleString()}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Normal Tickets: {payment.tickets.normalCount}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    VIP Tickets: {payment.tickets.vipCount}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Amount: €{payment.payment.amount.toFixed(2)}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Status: {payment.payment.status.toString()}
+                  </div>
+
+                  {payment.payment.paymentTime && (
+                    <div className="text-sm text-muted-foreground">
+                      Paid:{" "}
+                      {new Date(payment.payment.paymentTime).toLocaleString()}
+                    </div>
+                  )}
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  Type: {ticket.ticketType.toString()}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  Purchased: {ticket.purchaseDate.toLocaleString().toString()}
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Ticket: #{ticket.ticketId}
-                </div>
-              </div>
-            ))}
-            {usersTickets?.length === 0 && (
-              <p className="text-muted-foreground">No tickets purchased.</p>
-            )}
-          </div>
-        </TabsContent>
+              ))}
+
+              {ticketsLoaded && payments.length === 0 && (
+                <p className="text-muted-foreground">No purchased tickets.</p>
+              )}
+            </div>
+          )}
+        </TabsContent>{" "}
         <TabsContent value="profile" className="flex-1 overflow-y-auto p-4">
           <h2 className="mb-4 text-lg font-semibold">Profile</h2>
 

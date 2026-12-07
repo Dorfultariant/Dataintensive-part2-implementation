@@ -1,28 +1,19 @@
 import { reserveTicket, purchaseTicket } from "@/api/userApi";
-// import {
-//   storeJWTToken,
-//   clearJWTToken,
-//   isAuthenticated,
-//   getStoredJWTToken,
-// } from "@/services/utils";
 import { useState } from "react";
-// import { useNavigate } from "react-router-dom";
 import type {
-  // completePaymentResponse,
   completePaymentBody,
   completePaymentResponse,
   reserveTicketsBody,
   reserveTicketsResponse,
-  TicketModel,
-  // reserveTicketsResponse,
+  paymentsResponse,
 } from "@/types/models";
-import { fetchAllTickets } from "@/api/ticketApi";
+import { fetchAllTickets } from "@/api/userApi";
 
 export function useTickets() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchTickets = async (): Promise<TicketModel[] | null> => {
+  const fetchTickets = async (): Promise<paymentsResponse | null> => {
     try {
       setLoading(true);
       setError(null);

@@ -1,6 +1,6 @@
 import { EventCard } from "@/components/Card";
 import { useEffect } from "react";
-import type { EventDto, UserModel, TicketModel } from "@/types/models";
+import type { EventDto, UserModel } from "@/types/models";
 import { useEvents } from "@/hooks/useEvent";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { RightSidebarTabs } from "@/components/right-sidebar-tabbed";
@@ -34,9 +34,6 @@ export default function MainPage() {
       setUser(null);
     }
   }, [isAuthenticated]);
-
-  // TODO: update tickets from backend
-  const [tickets] = useState<TicketModel[] | null>(null);
 
   return (
     <>
@@ -95,7 +92,6 @@ export default function MainPage() {
         {/* RIGHT SIDE BAR */}
         <RightSidebarTabs
           selectedEvent={selectedEvent}
-          tickets={tickets}
           user={user}
           onPurchaseSuccess={reload}
         />

@@ -4,6 +4,12 @@ export const userRole = {
   ADMIN: "ADMIN",
 } as const;
 
+export const PaymentEnum = {
+  PENDING: "PENDING",
+  COMPLETED: "COMPLETED",
+  FAILED: "FAILED",
+} as const;
+
 export type UserModel = {
   userId: string;
   email: string;
@@ -160,6 +166,25 @@ export type completePaymentResponse = {
     status: typeof ticketStatus;
     paymentTime: Date;
   };
+};
+
+export type paymentDto = {
+  payment: {
+    amount: number;
+    status: typeof PaymentEnum;
+    paymentTime: Date | null;
+  };
+  tickets: {
+    normalCount: number;
+    vipCount: number;
+    eventName: string;
+    eventAddress: string;
+    eventDate: Date;
+  };
+};
+
+export type paymentsResponse = {
+  payments: paymentDto[];
 };
 
 // REQUEST SPECIFICS
