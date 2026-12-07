@@ -1,6 +1,7 @@
 import { config } from "../utils/config";
 import { AppError } from "../utils/errors";
 import db_events from "../database/helpers/events";
+import db_events_replicate from "../database/helpers/replicate_events";
 import db_tickets from "../database/helpers/tickets";
 import type {
   EventModel,
@@ -19,10 +20,12 @@ export async function getEventById(eventId: string): Promise<EventModel> {
   return event;
 }
 
-export async function getEventsByIds(eventIds: string[]): Promise<EventModel[]> {
+export async function getEventsByIds(
+  eventIds: string[],
+): Promise<EventModel[]> {
   const events: EventModel[] = await db_events.getEventsByIds(eventIds);
   if (events.length === 0) {
-    throw new AppError("No events were found!", 404)
+    throw new AppError("No events were found!", 404);
   }
   return events;
 }
@@ -54,7 +57,8 @@ export async function createOrganizer(
 }
 
 export async function getAllEvents(): Promise<EventDto[]> {
-  const events: EventModel[] = await db_events.getAllAvailableEvents();
+  const events: EventModel[] =
+    await db_events_replicate.getAllAvailableEvents();
   if (!events.length) {
     throw new AppError("No events found", 404);
   }
@@ -72,8 +76,8 @@ export async function getAllEvents(): Promise<EventDto[]> {
   const eventIds = events.map((e: EventModel) => e.eventId);
 
   const [organizers, locations, ticketCounts] = await Promise.all([
-    db_events.getOrganizersByIds(organizerIds),
-    db_events.getLocationsByIds(locationIds),
+    db_events_replicate.getOrganizersByIds(organizerIds),
+    db_events_replicate.getLocationsByIds(locationIds),
     db_tickets.getTicketCountsForEvents(eventIds),
   ]);
 
@@ -81,6 +85,7 @@ export async function getAllEvents(): Promise<EventDto[]> {
   const locationMap = new Map(locations.map((l) => [l.locationId, l]));
   const ticketMap = new Map(ticketCounts.map((t) => [t.eventId, t]));
 
+  // WARNING: Brittle as  burnt paper
   return events.map((event) => {
     const organizer = organizerMap.get(event.fkOrganizerId);
     const location = locationMap.get(event.fkLocationId);

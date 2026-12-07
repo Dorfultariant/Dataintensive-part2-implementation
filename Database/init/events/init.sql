@@ -81,3 +81,27 @@ CREATE INDEX IF NOT EXISTS idx_event_location
     4 databases
 */
 
+
+/*
+  The publication (this db) is essentially a write database and publisher-subscriber setup is made for the postgresql
+  instances to create the replication.
+
+  The subscriber db (replicated-events) is the read-database that MUST have the same schema as this main publication db, 
+  and MUST NOT be setup as publication db.
+  src:
+  https://www.postgresql.org/docs/current/warm-standby.html
+  
+  https://www.postgresql.org/docs/current/logical-replication-publication.html
+  https://www.postgresql.org/docs/current/runtime-config-replication.html
+  NOTE:: the CREATE SUBSCRIPTION is done in the replicate-events-replication-init service as it must happen once the main
+  publication database is operational
+ */
+
+CREATE PUBLICATION events_publication
+FOR TABLE
+    app.region,
+    app.location,
+    app.organizer,
+    app.event;
+
+
