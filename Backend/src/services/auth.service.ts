@@ -5,6 +5,7 @@ import argon2 from "argon2";
 import db_user from "../database/helpers/users";
 import db_events from "../database/helpers/events";
 
+// find existing user by email and verify the password, if no existing user, create new and return the user
 export async function loginPassword(
   email: string,
   password: string,
@@ -51,6 +52,7 @@ export async function loginPassword(
   return { user, hasProfile };
 }
 
+// finds organizer by user_id and returns organizer id, if no organzer found return null
 export async function getOrganizerIdByUserId(
   userId: string,
 ): Promise<string | null> {

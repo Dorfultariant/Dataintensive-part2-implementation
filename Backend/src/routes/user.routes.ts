@@ -72,7 +72,7 @@ router.get("/all-user-payments",
   getCompleteUserPayments
 );
 
-// Route for making a payment for a ticket
+// Route for finishing the payment process
 router.post("/make-payment", 
   authenticateToken,
   validatePaymentId,
@@ -80,6 +80,7 @@ router.post("/make-payment",
   completePayment,
 );
 
+// Route for reserving tickets
 router.post(
   "/reserve-tickets",
   authenticateToken,

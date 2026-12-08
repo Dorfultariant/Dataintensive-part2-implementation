@@ -14,7 +14,7 @@ import {
   deleteEvent,
 } from "@/api/eventApi";
 
-export function useEvents(organizerId?: string) {
+export function useEvents(organizer: boolean) {
   const [events, setEvents] = useState<EventDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +23,8 @@ export function useEvents(organizerId?: string) {
     try {
       setLoading(true);
       setError(null);
-      const data = organizerId
-        ? await fetchAllOrganizersEvents(organizerId)
+      const data = organizer
+        ? await fetchAllOrganizersEvents()
         : await fetchAllEvents();
       setEvents(data);
     } catch (err) {
@@ -32,7 +32,7 @@ export function useEvents(organizerId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [organizerId]);
+  }, [organizer]);
 
   useEffect(() => {
     reload();

@@ -31,9 +31,10 @@ import {
 } from "../database/models";
 
 /* 
-    Controller functions for the event route 
+    Controller functions for the user routes
 */
 
+// updates new user profile iformation and creates organizer if needed
 export async function updateUserProfile(
   req: AuthenticatedRequest,
   res: Response<profileDataResponse>,
@@ -83,6 +84,7 @@ export async function updateUserProfile(
   }
 }
 
+// responds with user's profile information
 export async function getUserProfile(
   req: AuthenticatedRequest,
   res: Response<profileDataResponse>,
@@ -104,6 +106,7 @@ export async function getUserProfile(
   }
 }
 
+// reserves requested tickets if they are available and returns information about the payment
 export async function reserveEventTickets(
   req: AuthenticatedRequest,
   res: Response<reserveTicketsResponse>,
@@ -145,7 +148,8 @@ export async function reserveEventTickets(
   }
 }
 
-async function updatePaymentStatus( // function for updating tickets' status and related payment's status
+// function for updating tickets' status and related payment's status
+async function updatePaymentStatus(
   paymentId: string,
   tickets: TicketModel[],
   ticketStatus: TicketStatus,
@@ -169,6 +173,7 @@ async function updatePaymentStatus( // function for updating tickets' status and
   return payment;
 }
 
+// completes the payment based on the user request and returns payment information
 export async function completePayment(
   req: AuthenticatedRequest,
   res: Response<completePaymentResponse>,
@@ -234,7 +239,8 @@ export async function completePayment(
   }
 }
 
-export async function getCompleteUserPayments( //take in get reequest and return paymentResponse
+ //takes in get request and return paymentResponse
+export async function getCompleteUserPayments(
   req: AuthenticatedRequest,
   res: Response<paymentsResponse>,
   next: NextFunction,

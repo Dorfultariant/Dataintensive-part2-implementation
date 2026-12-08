@@ -53,7 +53,7 @@ export default function ManageEventPage() {
     loading: eventsLoading,
     error: eventsError,
     reload,
-  } = useEvents();
+  } = useEvents(true);
 
   console.log("Frontend events: ", events);
 

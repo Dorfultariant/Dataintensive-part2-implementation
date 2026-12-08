@@ -12,7 +12,7 @@ import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 
 export default function MainPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
-  const { events, loading, error, reload } = useEvents();
+  const { events, loading, error, reload } = useEvents(false);
   const { isAuthenticated, logout } = useAuth();
 
   // Fetch the user info from backend
