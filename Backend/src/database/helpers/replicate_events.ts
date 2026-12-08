@@ -334,6 +334,8 @@ async function getAllAvailableEvents(): Promise<EventModel[]> {
   return res.rows.map(mapEvent);
 }
 
+
+
 async function getEventsByOrganizer(
   organizerId: string,
 ): Promise<EventModel[]> {

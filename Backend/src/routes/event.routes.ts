@@ -1,6 +1,6 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { authorizeByRole } from "../middleware/authorization.middleware";
-import { getAllEvents, getOneEvent } from "../controllers/event.controller";
+import { getAllEvents, getOneEvent, getOrganizerEvents } from "../controllers/event.controller";
 import {
   addEvent,
   updateEvent,
@@ -32,7 +32,7 @@ router.get(
   "/get-organizer-events",
   authenticateToken,
   authorizeByRole("organizer", "admin"),
-  helloThere,
+  getOrganizerEvents,
 );
 
 // Route for adding an event (user must be authenticated as organizer or admin)

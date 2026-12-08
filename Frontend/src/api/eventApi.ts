@@ -13,9 +13,8 @@ export async function fetchAllEvents(): Promise<EventDto[]> {
 }
 
 export async function fetchAllOrganizersEvents(
-  organizerId: string,
 ): Promise<EventDto[]> {
-  return postJSON("/events/get-organizer-events", { organizerId });
+  return getJSON("/events/get-organizer-events");
 }
 
 export async function fetchEventInfo(id: string): Promise<EventModel> {
