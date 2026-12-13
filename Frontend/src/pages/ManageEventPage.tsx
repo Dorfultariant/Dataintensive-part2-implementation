@@ -139,7 +139,7 @@ export default function ManageEventPage() {
           break;
       }
       await reload();
-      if (operation === "ADD") {
+      if (operation === "ADD" || operation === "DELETE") {
         setForm(emptyForm);
       }
     } catch {

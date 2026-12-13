@@ -330,7 +330,7 @@ async function getEventById(eventId: string): Promise<EventModel | null> {
 
 async function getAllAvailableEvents(): Promise<EventModel[]> {
   const res = await eventsReplicateDb.query(`
-    SELECT * FROM app.event ORDER BY event_date`);
+    SELECT * FROM app.event ORDER BY publish_date DESC`);
   return res.rows.map(mapEvent);
 }
 

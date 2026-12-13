@@ -27,8 +27,10 @@ import {
   TicketModel,
   RoleEnum,
   TicketCountsDto,
-  TicketCountsPerPayment
+  TicketCountsPerPayment,
+  OrganizerModel
 } from "../database/models";
+import { signToken } from "./auth.controller";
 
 /* 
     Controller functions for the user routes
@@ -58,16 +60,19 @@ export async function updateUserProfile(
     }
 
     let dbUser: UserModel | null = null;
+    let dbOrg: OrganizerModel | null = null;
+    let newToken: string | null = null;
     if (organizer) {
       dbUser = await UserService.updateUserProfile(
         userid,
         RoleEnum.ORGANIZER,
         user,
       );
-      await EventService.createOrganizer(userid, {
+      dbOrg = await EventService.createOrganizer(userid, {
         user,
         organizer,
       });
+      newToken = signToken(dbUser.userId, dbUser.email, dbOrg.organizerId);
     } else {
       dbUser = await UserService.updateUserProfile(
         userid,
@@ -75,8 +80,8 @@ export async function updateUserProfile(
         user,
       );
     }
-
-    const resp: profileDataResponse = mapProfileDataResponse(dbUser);
+    
+    const resp: profileDataResponse = mapProfileDataResponse(dbUser, newToken);
 
     return res.status(200).json(resp);
   } catch (e: unknown) {

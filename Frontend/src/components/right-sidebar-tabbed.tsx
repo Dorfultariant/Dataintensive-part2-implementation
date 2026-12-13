@@ -95,6 +95,7 @@ export function RightSidebarTabs({
         setPurchaseState("completed");
         await loadTickets();
         onPurchaseSuccess();
+        setTimeout(() => { setPurchaseState("idle"); }, 2000);
       } catch (err) {
         console.error(err);
         setPurchaseState("error");
@@ -102,6 +103,7 @@ export function RightSidebarTabs({
     } else {
       // Could also send a "CANCEL" request, but the automatic cancel after x minutes should suffice for now
       setPurchaseState("cancelled");
+      setTimeout(() => { setPurchaseState("idle"); }, 2000);
     }
   }
 

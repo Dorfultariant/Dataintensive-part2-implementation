@@ -6,6 +6,9 @@ import type {
   UserModel,
   UserProfileResponse,
 } from "@/types/models";
+import {
+  storeJWTToken,
+} from "@/services/utils";
 
 export function useUpdateProfile() {
   const [loading, setLoading] = useState(false);
@@ -20,6 +23,9 @@ export function useUpdateProfile() {
 
     try {
       const res = await updateProfileApi(payload);
+      if (res.token) {
+        storeJWTToken(res.token); // store updated JWT if organizer account
+      }
       navigate("/");
       return res;
     } catch (err) {

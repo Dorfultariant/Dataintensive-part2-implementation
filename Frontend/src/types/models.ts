@@ -214,6 +214,7 @@ export type UserProfileResponse = {
   fullName: string;
   phoneNumber: string;
   birthday: string;
+  token?: string | null
 };
 
 // From backend
