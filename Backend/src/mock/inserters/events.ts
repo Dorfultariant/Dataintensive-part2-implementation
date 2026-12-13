@@ -246,7 +246,7 @@ async function insertEventsChunk(
       event_id,
       event_name,
       description,
-      event_timestamp,
+      event_date,
       publish_date,
       max_vip_tickets,
       max_normal_tickets,

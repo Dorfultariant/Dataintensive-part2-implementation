@@ -88,8 +88,7 @@ async function bulkInsertPaymentsChunk(
   const values: unknown[] = [];
 
   const placeholders = payments.map((payment, index) => {
-    const base = index * 7;
-
+    const base = index * 8;
     values.push(
       payment.paymentId,
       payment.amount,
@@ -98,6 +97,7 @@ async function bulkInsertPaymentsChunk(
       payment.paymentTime,
       payment.cancelsAt,
       payment.fkUserId,
+      payment.fkEventId
     );
 
     return `
@@ -108,7 +108,8 @@ async function bulkInsertPaymentsChunk(
         $${base + 4},
         $${base + 5},
         $${base + 6},
-        $${base + 7}
+        $${base + 7},
+        $${base + 8}
       )`;
   });
 
@@ -121,7 +122,8 @@ async function bulkInsertPaymentsChunk(
       creation_time,
       payment_time,
       cancels_at,
-      fk_user_id
+      fk_user_id,
+      fk_event_id
     )
     VALUES ${placeholders.join(",")}
     `,

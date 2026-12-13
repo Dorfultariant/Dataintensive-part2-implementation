@@ -55,9 +55,9 @@ async function insertTicketsChunk(
       purchase_time,
       expires_at,
       cancels_at,
-      user_id,
-      event_id,
-      payment_id
+      fk_user_id,
+      fk_event_id,
+      fk_payment_id
     )
     VALUES ${placeholders.join(",")}
     `,
