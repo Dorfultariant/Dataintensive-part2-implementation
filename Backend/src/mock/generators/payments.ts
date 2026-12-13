@@ -9,6 +9,7 @@ import { uuid } from "../helpers";
 export function createCompletedPayment(
   userId: string,
   amount: number,
+  eventId: string
 ): PaymentModel {
   const creationTime = faker.date.recent({
     days: 365,
@@ -33,12 +34,15 @@ export function createCompletedPayment(
     cancelsAt: null,
 
     fkUserId: userId,
+
+    fkEventId: eventId
   };
 }
 
 export function createPendingPayment(
   userId: string,
   amount: number,
+  eventId: string
 ): PaymentModel {
   const creationTime = faker.date.recent({
     days: 30,
@@ -61,5 +65,7 @@ export function createPendingPayment(
     }),
 
     fkUserId: userId,
+
+    fkEventId: eventId
   };
 }

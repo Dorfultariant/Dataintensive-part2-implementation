@@ -74,7 +74,7 @@ function createVipTickets(
   for (let i = 0; i < count; i++) {
     const user = randomElement(users);
 
-    const payment = createCompletedPayment(user.userId, event.vipPrice);
+    const payment = createCompletedPayment(user.userId, event.vipPrice, event.eventId);
 
     payments.push(payment);
 
@@ -116,7 +116,7 @@ function createNormalTickets(
   for (let i = 0; i < count; i++) {
     const user = randomElement(users);
 
-    const payment = createCompletedPayment(user.userId, event.normalPrice);
+    const payment = createCompletedPayment(user.userId, event.normalPrice, event.eventId);
 
     payments.push(payment);
 
