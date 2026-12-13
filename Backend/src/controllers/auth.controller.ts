@@ -21,7 +21,7 @@ import type {
 } from "./types.ts";
 import { RoleEnum } from "../database/models";
 
-function signToken(userId: string, email: string, organizerId: string | null) {
+export function signToken(userId: string, email: string, organizerId: string | null) {
   const jwtSec: string = config.jwtSecret;
   const expires: any = config.jwtExpiresIn;
   return jwt.sign({ userId, email, organizerId }, jwtSec, {

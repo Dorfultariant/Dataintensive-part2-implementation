@@ -119,7 +119,7 @@ async function requestJSON<T>(path: string, init: RequestInit): Promise<T> {
     throw new Error(error);
   }
 
-  if (!data) {
+  if (!data && response.status !== 204) {
     throw new Error("No data received.");
   }
   return data as T;

@@ -50,6 +50,7 @@ export type profileDataResponse = {
   birthday: Date;
   role: RoleEnum;
   createdAt: Date;
+  token?: string | null;
 };
 
 export type reserveTicketsBody = {
@@ -173,7 +174,7 @@ export function mapPaymentList(paymentList: PaymentModel[], ticketList: TicketCo
   return response;
 }
 
-export function mapProfileDataResponse(user: UserModel): profileDataResponse {
+export function mapProfileDataResponse(user: UserModel, token: string | null): profileDataResponse {
   return {
     email: user.email,
     fullName: user.fullName,
@@ -181,5 +182,6 @@ export function mapProfileDataResponse(user: UserModel): profileDataResponse {
     birthday: user.birthday,
     role: user.role,
     createdAt: user.creationDate,
+    token: token
   };
 }
