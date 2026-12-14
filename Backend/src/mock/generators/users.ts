@@ -15,7 +15,7 @@ export function createAttendees(
   }).map(() => ({
     userId: uuid(),
 
-    email: faker.internet.email(),
+    email: faker.internet.email().toString().toLowerCase(),
 
     fullName: faker.person.fullName(),
 

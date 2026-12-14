@@ -28,7 +28,7 @@ export function createOrganizers(
     const user: UserModel = {
       userId,
 
-      email: faker.internet.email(),
+      email: faker.internet.email().toString().toLowerCase(),
 
       fullName: faker.person.fullName(),
 
