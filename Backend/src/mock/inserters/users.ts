@@ -57,6 +57,27 @@ async function bulkInsertUsersChunk(
     `,
     values,
   );
+
+  // Create authentication records for the inserted users.
+  const authValues: unknown[] = [];
+  const authPlaceholders = users.map((user, index) => {
+    const base = index * 2;
+
+    authValues.push(SeedConfig.defaultPasswordHash, user.userId);
+
+    return `($${base + 1}, $${base + 2})`;
+  });
+
+  await client.query(
+    `
+        INSERT INTO app.authentication (
+            password_hash,
+            fk_user_id
+        )
+        VALUES ${authPlaceholders.join(",")}
+        `,
+    authValues,
+  );
 }
 
 export async function insertUsers(users: UserModel[]): Promise<void> {
@@ -97,7 +118,7 @@ async function bulkInsertPaymentsChunk(
       payment.paymentTime,
       payment.cancelsAt,
       payment.fkUserId,
-      payment.fkEventId
+      payment.fkEventId,
     );
 
     return `

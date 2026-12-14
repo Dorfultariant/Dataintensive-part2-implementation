@@ -38,22 +38,30 @@ Requires `docker compose` with docker to work, otherwise the environment should 
 ## Startup
 
 ## The initialization of each service (might take a while first time around)
-$ docker compose up [-d]
+[host]$ docker compose up [-d]
 
 ## Once atleast "backend" service is up:
-$ docker compose exec backend npm run seed
+[host]$ docker compose exec backend npm run seed
 ## , which will create a mockdata with parameters defined in ./Backend/src/mock/constants.ts
 
 Then, navigating to the website: localhost:5173  , should provide view with multiple mocked events
 
 
+## FOR DEMONSTRATION AFTER SEEDING THE MOCK DATA WITH THE COMMAND ABOVE 
+## Fetch ORGANIZER and ATTENDEE
+[host]$ docker exec hellticket-db-users psql -U hellticket -d regional_app -c "SELECT user_id, email, role FROM app.user WHERE role IN ('ATTENDEE', 'ORGANIZER') ORDER BY creation_date LIMIT 100;"
+
+The users _email_ can be used to login to it with the set default password "Password1".
+
+
+
 ## Shutdown
 
 # Preserves volumes and data but shuts down services
-$ docker compose down
+[host]$ docker compose down
 
 ## Removes all the data created by the docker compose (volumes and all)
-$ docker compose down --volumes --remove-orphans
+[host]$ docker compose down --volumes --remove-orphans
 ```
 
 
