@@ -18,7 +18,8 @@ export async function updateUserProfile(
   userData: UpdateUserForm,
 ): Promise<UserModel> {
   const user: UserModel | null = await db_user.getUserById(userId);
-  if (user == null) { // if user was not found, throws new App error
+  if (user == null) {
+    // if user was not found, throws new App error
     throw new AppError("User was not found", 404);
   }
 
@@ -29,7 +30,6 @@ export async function updateUserProfile(
     userData.birthday,
     role as RoleEnum,
   );
-  console.log("Update user: ", updatedUser);
 
   return updatedUser;
 }
@@ -37,7 +37,8 @@ export async function updateUserProfile(
 // finds user by user_id and returns it
 export async function getUserProfile(userId: string): Promise<UserModel> {
   const user = await db_user.getUserById(userId);
-  if (!user) { // if user was not found, throws new App error
+  if (!user) {
+    // if user was not found, throws new App error
     throw new AppError("User was not found", 404);
   }
 
@@ -48,15 +49,18 @@ export async function getUserProfile(userId: string): Promise<UserModel> {
 export async function authorizeUserByRole(userId: string, roles: string[]) {
   roles = roles.map((r) => r.toUpperCase()); //make sure that the roles are in upper case like in the DB
   const user: UserModel | null = await db_user.getUserById(userId);
-  if (!user) { // if user was not found, throws new App error
+  if (!user) {
+    // if user was not found, throws new App error
     throw new AppError("User was not found", 404);
   }
-  if (!user.role) { // user should have role but if not, throw error
+  if (!user.role) {
+    // user should have role but if not, throw error
     throw new AppError("User has no role", 500);
   }
-  if (!roles.includes(user.role)) {// test if user role is authorized, roles include all acceptable roles
+  if (!roles.includes(user.role)) {
+    // test if user role is authorized, roles include all acceptable roles
     throw new AppError("Forbidden: Unauthorized role", 403);
-  } 
+  }
 }
 
 // service that creates pending payment and returns the created payment
@@ -72,9 +76,10 @@ export async function createPayment(
     amount,
     cancelAt,
     userId,
-    event.eventId
+    event.eventId,
   );
-  if (!payment) { // if something went wrong with the payment creation, throws error
+  if (!payment) {
+    // if something went wrong with the payment creation, throws error
     throw new AppError("Payment could not be created", 500);
   }
   return payment;
@@ -83,7 +88,8 @@ export async function createPayment(
 // finds payment by payment_id and returns the found payment
 export async function getPaymentById(paymentId: string): Promise<PaymentModel> {
   const payment: PaymentModel | null = await db_user.getPaymentById(paymentId);
-  if (!payment) { // if no payments were found, throws error
+  if (!payment) {
+    // if no payments were found, throws error
     throw new AppError("Payment was not found", 404);
   }
   return payment;
@@ -96,14 +102,17 @@ export async function updatePaymentStatus(
   requestTime: number,
 ): Promise<PaymentModel> {
   const payment: PaymentModel | null = await db_user.getPaymentById(paymentId);
-  if (!payment) { // if no payment was found, throw error
+  if (!payment) {
+    // if no payment was found, throw error
     throw new AppError("Payment was not found", 404);
   }
-  let updatedPayment: PaymentModel | null = await db_user.updatePaymentStatus( // update new status to payment
+  let updatedPayment: PaymentModel | null = await db_user.updatePaymentStatus(
+    // update new status to payment
     paymentId,
     status,
   );
-  if (status === PaymentEnum.COMPLETED) { // if the new status is 'COMPLETED', update payment and cancels_at times
+  if (status === PaymentEnum.COMPLETED) {
+    // if the new status is 'COMPLETED', update payment and cancels_at times
     // set payment time and remove cancels_at date
     updatedPayment = await db_user.updatePaymentPayTime(
       paymentId,
@@ -111,7 +120,8 @@ export async function updatePaymentStatus(
     );
     updatedPayment = await db_user.updatePaymentCancelsAt(paymentId, null);
   }
-  if (!updatedPayment) { // if something went wrong with the payment update, throws error
+  if (!updatedPayment) {
+    // if something went wrong with the payment update, throws error
     throw new AppError("Payment status could not be updated", 500);
   }
   return updatedPayment;
@@ -123,7 +133,8 @@ export async function getCompletePaymentsByUserId(
 ): Promise<PaymentModel[]> {
   const paymentList: PaymentModel[] | null =
     await db_user.getCompletePaymentsByUser(userId);
-  if (!paymentList) { // throw error if no payments were found
+  if (!paymentList) {
+    // throw error if no payments were found
     throw new AppError("Payments could not be get", 500);
   }
   return paymentList;

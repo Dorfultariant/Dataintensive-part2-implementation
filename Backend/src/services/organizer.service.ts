@@ -40,28 +40,6 @@ export async function addEventForOrganizer(
   event: EventDto,
   organizerId: string | null,
 ): Promise<EventDto> {
-  // TODO:
-  // 0. Verify that all necessary information exists for the event
-  // 1. Check that event with same name does not already exist, optionally find other potentially similar information
-  // 2. Parse? the location (and region)
-  // 3. Create a specific query to INSERT the (event & location & organizer reference) information into the database
-  // 4. Verify that it was INSERTED and return it to the frontend (EventDto)
-  //
-  // Exceptions, "throw new AppError(<message>, <statuscode>);"
-  //
-  // EXAMPLE REGION SETUP:
-  //   const region = await db_events.getRegionByCode(config.regionCode); //get region ID
-  //   if (!region) {
-  //     throw new AppError(
-  //     `Region with code ${config.regionCode} not found.`,
-  //     500,
-  //   );
-  // }
-  //
-
-  console.log("Event data to insert: ", event);
-  console.log("orgID: ", organizerId);
-
   if (event.eventName.length === 0 || event.address == null) {
     throw new AppError("Missing required event data", 400);
   }
@@ -111,15 +89,6 @@ export async function modifyEvent(
   updatedEvent: EventDto,
   organizerId: string,
 ): Promise<EventDto> {
-  // TODO:
-  // 0. Verify that all necessary information exists for the event
-  // 1. Check that event with same ID does exist
-  // 2. Parse? the location (and region)
-  // 3. Create a specific query to UPDATE the information into the database
-  // 4. Verify that it was UPDATED and return it to the frontend (EventDto)
-  //
-  // Exceptions, "throw new AppError(<message>, <statuscode>);"
-
   const organizer = await db_events.getOrganizerById(organizerId);
   if (!organizer) {
     throw new AppError("Organizer not found", 500);
@@ -164,13 +133,6 @@ export async function modifyEvent(
 }
 
 export async function deleteEvent(eventId: string): Promise<any> {
-  // TODO:
-  // 1. Check that event with same ID does exist
-  // 2. Create a specific query to DELETE the information from the database
-  // 3. Verify that it was DELETED
-  //
-  // Exceptions, "throw new AppError(<message>, <statuscode>);"
-
   const existing = await db_events.getEventById(eventId);
 
   if (!existing) {

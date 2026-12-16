@@ -69,7 +69,7 @@ export function useManageEvents() {
     try {
       setLoading(true);
       setError(null);
-      console.log(payload);
+      // console.log(payload);
       return await updateEvent(payload);
     } catch (err) {
       const message =

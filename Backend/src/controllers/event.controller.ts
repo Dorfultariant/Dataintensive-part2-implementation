@@ -39,8 +39,10 @@ export async function getOrganizerEvents(
     if (!req.authUser?.organizerId) {
       throw new AppError("Unauthorized: client must be authenticated", 401);
     }
-    const events: EventDto[] = await EventService.getEventsByOrganizerId(req.authUser.organizerId);
-    return res.status(200).json(events);;
+    const events: EventDto[] = await EventService.getEventsByOrganizerId(
+      req.authUser.organizerId,
+    );
+    return res.status(200).json(events);
   } catch (e) {
     next(e);
   }

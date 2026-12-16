@@ -1,6 +1,6 @@
 ## Frontend AI Declaration
 
-The frontend is built using `vite + react-ts + tailwindcss + shadcn` tech stack. The majority of UI logic, `.tsx`-files, is built utilizing schools Microsoft Copilot access and some are taken from `shadcn` (here)[https://ui.shadcn.com/].
+The frontend is built using `vite + react-ts + tailwindcss + shadcn` tech stack. The majority of UI logic, `.tsx`-files, is built utilizing schools Microsoft Copilot access and some are taken from `shadcn` [here](https://ui.shadcn.com/).
 
 ---
 

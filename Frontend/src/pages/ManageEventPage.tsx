@@ -55,7 +55,7 @@ export default function ManageEventPage() {
     reload,
   } = useEvents(true);
 
-  console.log("Frontend events: ", events);
+  // console.log("Frontend events: ", events);
 
   const { addEvent, modifyEvent, removeEvent, loading, error } =
     useManageEvents();
@@ -124,7 +124,7 @@ export default function ManageEventPage() {
           if (!selectedEvent) {
             return;
           }
-          console.log(form);
+          // console.log(form);
           await modifyEvent({
             eventId: selectedEvent.eventId,
             event: form,

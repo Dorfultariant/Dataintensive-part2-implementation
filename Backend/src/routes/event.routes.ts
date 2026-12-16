@@ -1,6 +1,10 @@
 import { authenticateToken } from "../middleware/auth.middleware";
 import { authorizeByRole } from "../middleware/authorization.middleware";
-import { getAllEvents, getOneEvent, getOrganizerEvents } from "../controllers/event.controller";
+import {
+  getAllEvents,
+  getOneEvent,
+  getOrganizerEvents,
+} from "../controllers/event.controller";
 import {
   addEvent,
   updateEvent,
@@ -22,7 +26,7 @@ const router: Router = Router();
 router.get("/all-events", getAllEvents);
 
 // Route for fetching event info (for the purchasing view)
-router.get("/event-info", getOneEvent); //TODO: post-request (body: event id, max normal ticket, max vip ticket) return how many tickets still available
+router.get("/event-info", getOneEvent);
 
 ////////////////////////
 /// PROTECTED routes:

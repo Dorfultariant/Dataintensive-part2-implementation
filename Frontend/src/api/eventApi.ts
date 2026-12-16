@@ -12,8 +12,7 @@ export async function fetchAllEvents(): Promise<EventDto[]> {
   return getJSON("/events/all-events");
 }
 
-export async function fetchAllOrganizersEvents(
-): Promise<EventDto[]> {
+export async function fetchAllOrganizersEvents(): Promise<EventDto[]> {
   return getJSON("/events/get-organizer-events");
 }
 
@@ -30,7 +29,7 @@ export async function insertEvent(
 export async function updateEvent(
   event: UpdateEventRequest,
 ): Promise<EventDto> {
-  console.log("Event via API:", event);
+  // console.log("Event via API:", event);
   return patchJSON("/events/update-event", event);
 }
 
