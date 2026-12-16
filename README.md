@@ -17,7 +17,7 @@ There should be a simple GUI to implement the small behavioural features and bac
 
 We are trying to setup a Docker environment for easier local development process, where there are different services, so microservice arcitecture style is utilized (though backend is a single service instance).
 
-- Frontend (Vite + React-ts + tailwindcss + shadcn)
+- Frontend (Vite + React-ts + tailwindcss + shadcn) [AI DECLARATION](./Document/Frontend.md)
 
 - Backend  (nodejs, express)
 

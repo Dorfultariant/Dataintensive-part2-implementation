@@ -101,6 +101,12 @@ services:
       - max_replication_slots=10
       - -c
       - max_slot_wal_keep_size=1GB
+      - -c
+      - log_statement=all
+      - -c
+      - log_duration=on
+      - -c
+      - log_line_prefix=%m [%p] %u@%d 
     
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -199,6 +205,15 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    
+    command:
+      - -c
+      - log_statement=all
+      - -c
+      - log_duration=on
+      - -c
+      - log_line_prefix=%m [%p] %u@%d 
+    
 
     volumes:
       - pg_data_replicate_events:/var/lib/postgresql/data
