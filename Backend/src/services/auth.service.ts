@@ -12,7 +12,6 @@ export async function loginPassword(
 ): Promise<any> {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await db_user.getUserByEmail(normalizedEmail);
-  console.log("User found: ", user);
 
   // If the user does not exist, lets just create it
   if (user == null) {
@@ -27,7 +26,6 @@ export async function loginPassword(
 
     const newUser = await db_user.createUser(normalizedEmail, region.regionId);
     const auth = await db_user.createAuth(newUser.userId, passwordHash); // create auth for new user
-    console.log("New user added", newUser);
     return { user: newUser, hasProfile: false };
   }
 
@@ -64,9 +62,3 @@ export async function getOrganizerIdByUserId(
 
   return organizer.organizerId;
 }
-
-// Used for the authentication for controller, its not best but should suffice for error logging.
-//export async function getUserByEmail(email: string) {
-//  const normalizedEmail = email.trim().toLowerCase();
-//  return await db.getUserByEmail(normalizedEmail);
-//}

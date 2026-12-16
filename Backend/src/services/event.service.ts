@@ -13,7 +13,6 @@ import { profileUpdateBody } from "../controllers/types";
 
 export async function getEventById(eventId: string): Promise<EventModel> {
   const event: EventModel | null = await db_events.getEventById(eventId); //
-  // TODO:: fetch related information such as address, organizer name and available tickets
   if (!event) {
     throw new AppError("Event was not found", 404);
   }
@@ -30,17 +29,14 @@ export async function getEventsByIds(
   return events;
 }
 
-export async function getEventsByOrganizerId(OrganizerId: string): Promise<EventDto[]> {
-    const events: EventModel[] =
+export async function getEventsByOrganizerId(
+  OrganizerId: string,
+): Promise<EventDto[]> {
+  const events: EventModel[] =
     await db_events_replicate.getEventsByOrganizer(OrganizerId);
   if (!events.length) {
     throw new AppError("No events found", 404);
   }
-  // TODO:: fetch related information such as address, organizer name and available tickets
-  // for each event, parse organizername based on fkOrganizerId and fetch purchased tickets based on eventId from db_tickets
-  // Due to the split to different databases and our "interesting" architecture choices, fetch all relevant data first and
-  // then mangle it
-  // then form "EventDto" object list to be returned for frontend
   const organizerIds = [
     ...new Set(events.map((e: EventModel) => e.fkOrganizerId)),
   ];
@@ -123,11 +119,6 @@ export async function getAllEvents(): Promise<EventDto[]> {
   if (!events.length) {
     throw new AppError("No events found", 404);
   }
-  // TODO:: fetch related information such as address, organizer name and available tickets
-  // for each event, parse organizername based on fkOrganizerId and fetch purchased tickets based on eventId from db_tickets
-  // Due to the split to different databases and our "interesting" architecture choices, fetch all relevant data first and
-  // then mangle it
-  // then form "EventDto" object list to be returned for frontend
   const organizerIds = [
     ...new Set(events.map((e: EventModel) => e.fkOrganizerId)),
   ];
